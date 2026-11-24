@@ -263,7 +263,10 @@ qml-network-anomaly-detection/
 | Document | Who it is for |
 |---|---|
 | [`deliverables/1_UROP_Project_Report.pdf`](deliverables/1_UROP_Project_Report.pdf) | Final UROP report (official SRM AP template) |
-| [`deliverables/3_Presentation_Slides.pdf`](deliverables/3_Presentation_Slides.pdf) | Final presentation, 17 slides |
+| [`deliverables/3_Presentation_Deck.pdf`](deliverables/3_Presentation_Deck.pdf) | Final presentation, 17 slides (redesigned deck with SRM AP branding) |
+| [`deliverables/3_Presentation_Deck.pptx`](deliverables/3_Presentation_Deck.pptx) | Same deck as PowerPoint, for offline presenting |
+| [`deliverables/3_Presentation_Deck.html`](deliverables/3_Presentation_Deck.html) | Same deck as a web page (download and open in a browser) |
+| [`deliverables/3_Presentation_Slides.pdf`](deliverables/3_Presentation_Slides.pdf) | Earlier LaTeX/Beamer version of the slides (built from `docs/Slides.tex`) |
 | [`deliverables/4_Presentation_Script.pdf`](deliverables/4_Presentation_Script.pdf) | Who says what on each slide |
 | [`deliverables/5_Project_Guide.pdf`](deliverables/5_Project_Guide.pdf) | Short guide: key ideas, results and likely questions with answers |
 | [`deliverables/6_Complete_Handbook.pdf`](deliverables/6_Complete_Handbook.pdf) | 76-page handbook: networking → ML → quantum computing → our code. **Start here if you are new.** |
