@@ -1,0 +1,2404 @@
+% =====================================================================
+%  Complete Project Handbook
+%  Quantum Machine Learning-Based Anomaly Detection for Network Security
+%  Build:  cd docs ; latexmk -pdf -interaction=nonstopmode Handbook.tex
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,decorations.pathreplacing,fit,backgrounds}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=green!40!black,
+  pdftitle={Complete Project Handbook - QML Anomaly Detection for Network Security}}
+\graphicspath{{../results/figures/}{../results/}{handbook_figs/}}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\setcounter{tocdepth}{2}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape QML Anomaly Detection -- Project Handbook}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------------- boxes (same family as Project_Guide.tex, extended) ----------------
+\newtcolorbox{idea}[1]{breakable,enhanced,colback=blue!4,colframe=blue!45!black,title=#1,fonttitle=\bfseries}
+\newtcolorbox{analogy}[1][Analogy]{breakable,enhanced,colback=orange!5,colframe=orange!60!black,title={#1},fonttitle=\bfseries}
+\newtcolorbox{example}[1]{breakable,enhanced,colback=violet!3,colframe=violet!55!black,title={Worked example: #1},fonttitle=\bfseries}
+\newtcolorbox{warn}[1][Watch out]{breakable,enhanced,colback=red!4,colframe=red!55!black,title={#1},fonttitle=\bfseries}
+\newtcolorbox{selfcheck}[1][Check your understanding]{breakable,enhanced,colback=green!4,colframe=green!40!black,title={#1},fonttitle=\bfseries}
+\newtcolorbox{answers}[1][Answers]{breakable,enhanced,colback=gray!5,colframe=gray!55!black,title={#1},fonttitle=\bfseries}
+\newtcolorbox{codebox}[1][In the code]{breakable,enhanced,colback=teal!4,colframe=teal!55!black,title={#1},fonttitle=\bfseries}
+\newtcolorbox{qa}{breakable,enhanced,colback=green!4,colframe=green!40!black,fonttitle=\bfseries}
+
+% ---------------- code listings ----------------
+\lstdefinestyle{hb}{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,rulecolor=\color{gray!50},backgroundcolor=\color{gray!4},xleftmargin=4pt,xrightmargin=4pt,
+  showstringspaces=false,upquote=true,aboveskip=6pt,belowskip=6pt}
+\lstset{style=hb}
+\urlstyle{tt}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\.\do\,\do\(\do\=\do\-}\makeatother
+\DeclareRobustCommand{\code}[1]{\path{#1}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+\newcommand{\RY}{R_Y}
+
+\begin{document}
+
+% =====================================================================
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\large Undergraduate Research Opportunities Programme (UROP)\par}
+{\large UROP\_2023\_24187\_4 \quad|\quad SRM University--AP\par}
+\vspace{1.8cm}
+{\Huge\bfseries Complete Project Handbook\par}
+\vspace{0.6cm}
+{\LARGE Quantum Machine Learning-Based Anomaly Detection\\[4pt] for Network Security\par}
+\vspace{1.2cm}
+\begin{tikzpicture}[scale=0.9]
+  \foreach \i in {0,...,7} \draw[gray!60] (0,-\i*0.45) -- (9,-\i*0.45);
+  \foreach \i in {0,...,7} \node[draw,fill=blue!10,minimum width=7mm,minimum height=3.5mm,inner sep=0pt,font=\tiny] at (0.8,-\i*0.45) {$R_Y(x_{\i})$};
+  \node[draw,fill=violet!12,minimum width=40mm,minimum height=35mm] at (4.2,-1.575) {$U(\boldsymbol\theta)$\ \ 32 angles};
+  \foreach \i in {4,...,7} \node[draw,fill=red!12,minimum width=6mm,minimum height=3.5mm,inner sep=0pt,font=\tiny] at (7.6,-\i*0.45) {M};
+  \draw[decorate,decoration={brace,amplitude=4pt}] (8.2,-1.35) -- (8.2,-3.3) node[midway,right=5pt,font=\small,align=left] {trash qubits\\$F=P(0000)$};
+  \draw[decorate,decoration={brace,amplitude=4pt}] (8.2,0.1) -- (8.2,-1.5) node[midway,right=5pt,font=\small] {latent};
+\end{tikzpicture}
+\vspace{1.2cm}
+
+{\large A from-zero guide to networking, intrusion detection, machine learning,\\ quantum computing and every file of this project\par}
+\vspace{1.5cm}
+{\large\bfseries Team\par}
+{\large Harsha Siva Akash Saladi \quad Devi Sree Honne \quad Tanishka Korupalli\par}
+\vspace{0.5cm}
+{\large\bfseries Guide\par}
+{\large Dr.\ Mohammad Abdussami\par}
+\vspace{0.4cm}
+{\large Department of Computer Science and Engineering\\ SRM University--AP, Amaravati\par}
+\vfill
+{\small ``Past knowledge of the reader doesn't matter -- after reading this file, a person should be able to continue working on the project.''\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% =====================================================================
+\section*{How to use this handbook}
+\addcontentsline{toc}{section}{How to use this handbook}
+\markboth{How to use this handbook}{}
+
+This handbook is written for a B.Tech CSE student who has never studied computer networks, machine learning or quantum computing in depth, and who has just joined the project. It starts from zero in every subject and climbs all the way up to the exact lines of code that produce the results in our paper. You do not need to read it in one go. A suggested route:
+
+\begin{itemize}
+\item \textbf{Day 1--2:} Parts I and II (networks, attacks, the dataset). These are the ``why'' of the project.
+\item \textbf{Day 3:} Part III (machine learning). If you already know ML well, skim it but read Sections on thresholds and score fusion carefully, because they are specific to our project.
+\item \textbf{Day 4--5:} Parts IV and V (quantum computing and quantum ML). Do the worked examples with pen and paper. They are small on purpose.
+\item \textbf{Day 6:} Part VI (our project, file by file). Run the code while you read.
+\item \textbf{Day 7:} Parts VII and VIII (real hardware, writing, future work), plus the glossary.
+\end{itemize}
+Appendix~\ref{app:plan} contains the same plan in more detail, with daily goals.
+
+The handbook uses coloured boxes so you can find things quickly:
+
+\begin{idea}{Key idea}
+Blue boxes hold the single most important idea of a section. If you only read the blue boxes you will still understand the project at a high level.
+\end{idea}
+\begin{analogy}
+Orange boxes give an everyday analogy, so that abstract ideas have something concrete to hang on.
+\end{analogy}
+\begin{example}{small numbers you can check by hand}
+Purple boxes contain worked calculations. Please redo them on paper; it is the fastest way to learn.
+\end{example}
+\begin{codebox}
+Teal boxes point to the exact file, function or variable in our code that implements the idea.
+\end{codebox}
+\begin{warn}
+Red boxes warn about common mistakes and traps.
+\end{warn}
+\begin{selfcheck}
+Green boxes contain questions. The answers are collected at the end of each Part, so you can test yourself honestly.
+\end{selfcheck}
+
+\begin{warn}[A note on numbers]
+This handbook deliberately does \emph{not} quote the final result numbers (AUC values and so on), because the experiments were still being finalised when it was written. Instead, Part~VI explains how to open the result files (for example \code{results/e1_main_summary.csv}) and what every column means. Always take numbers from the result files or from \code{results/numbers.tex}, never from memory or from an old slide.
+\end{warn}
+
+% =====================================================================
+\section*{The project in one page}
+\addcontentsline{toc}{section}{The project in one page}
+\markboth{The project in one page}{}
+
+\begin{idea}{The elevator pitch}
+Computers on a network constantly open \emph{connections} to each other. Most connections are harmless; a few are attacks. We built a system that looks at a summary of every connection and raises an alarm if the connection looks \emph{unusual}. It learns only from normal traffic, so it does not need examples of attacks and can catch attack types it has never seen. Part of the detector is a small \textbf{quantum circuit} (a quantum autoencoder with 8 qubits and only 32 trainable numbers). We compare it fairly with classical detectors, propose a simple label-free way to \textbf{combine (fuse) quantum and classical scores} (called QCF), and study how the quantum part behaves under the noise of today's quantum computers.
+\end{idea}
+
+The whole pipeline, which you will understand completely by the end of Part VI:
+
+\begin{center}
+\begin{tikzpicture}[node distance=3mm and 4mm, box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=10mm,inner sep=3pt,text width=22mm}, >=Stealth]
+\node[box] (raw) {NSL-KDD record\\41 fields};
+\node[box,right=of raw] (pre) {drop 1 column, one-hot, log1p, scale\\$\Rightarrow$ 76 numbers};
+\node[box,right=of pre] (pca) {PCA\\$\Rightarrow$ 8 numbers};
+\node[box,right=of pca,fill=blue!6] (q) {Quantum autoencoder\\score $s_Q=1-F$};
+\node[box,below=of q,fill=orange!8] (c) {Classical AE\\score $s_C$ = error};
+\node[box,right=of q,fill=green!8,yshift=-6.5mm] (f) {QCF fusion\\$\tfrac12(z_Q+z_C)$};
+\node[box,below=of f] (d) {alarm if\\score $>$ threshold};
+\draw[->] (raw)--(pre); \draw[->] (pre)--(pca); \draw[->] (pca)--(q); \draw[->] (pca.south)|-(c.west);
+\draw[->] (q.east)--(f.west|-q.east); \draw[->] (c.east)--(f.west|-c.east); \draw[->] (f)--(d);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Data:} NSL-KDD, a classic benchmark of labelled network connections (Part II).
+\item \textbf{Setting:} unsupervised / one-class. Train on 5{,}000 normal connections; threshold from 5{,}000 other normal connections; test on KDDTest+ and the harder KDDTest-21, which contain attacks (17 attack types never seen in training).
+\item \textbf{Quantum model:} 8 qubits, angle encoding $R_Y(x_i)$, a RealAmplitudes-style circuit with 3 entangling layers (32 parameters, 84 CNOTs). The last 4 qubits are ``trash'' qubits. Score $=1-$ probability that the trash qubits read $0000$.
+\item \textbf{Baselines:} Classical autoencoder, Tiny autoencoder (same size as the QAE), One-Class SVM, Isolation Forest, all on the same 8 features; plus a reference autoencoder on all 76 features.
+\item \textbf{Proposed fusion (QCF):} convert each score into a z-score using \emph{normal} validation traffic, then average. QCF = QAE + Classical AE, QCF-Lite = QAE + Tiny AE.
+\item \textbf{Experiments:} E1 main comparison (5 seeds), E2 qubits $\times$ depth ablation, E3 gate noise and shot noise, E4 fusion weight, per-attack-family detection and fusion with every classical partner.
+\item \textbf{Honesty:} we do \emph{not} claim quantum advantage. We claim a careful, fair, reproducible study and a useful fusion rule.
+\end{itemize}
+
+\clearpage
+% =====================================================================
+\part{Cybersecurity and Networking from Zero}
+% =====================================================================
+
+\section{What is a computer network?}
+
+A \textbf{computer network} is a set of devices (laptops, phones, servers, routers, printers, IoT sensors) that can send data to each other. The Internet is simply a network of networks. Every time you open a web page, your laptop sends a request across many networks to a server, and the server sends the page back.
+
+\begin{analogy}[Analogy: the postal system]
+Think of the network as a postal system. Every house has an \emph{address} (the IP address). Inside a big building there are many offices, each with a room number (the \emph{port}). Letters are cut into small envelopes (\emph{packets}) that travel independently and are re-assembled at the destination. Different \emph{protocols} are like different postal services: registered post with acknowledgement (TCP), ordinary post with no guarantee (UDP), and short service notes from the post office itself (ICMP).
+\end{analogy}
+
+\subsection{Packets}
+Data never travels as one big block. It is cut into \textbf{packets}, typically up to about 1{,}500 bytes each. A packet has two parts:
+\begin{itemize}
+\item a \textbf{header}: addressing and control information (source address, destination address, ports, protocol, flags, sequence numbers, length\dots);
+\item a \textbf{payload}: the actual data (a piece of a web page, an e-mail, a password\dots).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[f/.style={draw,minimum height=8mm,font=\footnotesize,align=center}]
+\node[f,fill=blue!8,minimum width=22mm] (a) {Src IP\\10.0.0.5};
+\node[f,fill=blue!8,minimum width=22mm,right=0pt of a] (b) {Dst IP\\172.16.0.9};
+\node[f,fill=blue!8,minimum width=16mm,right=0pt of b] (c) {Src port\\51234};
+\node[f,fill=blue!8,minimum width=16mm,right=0pt of c] (d) {Dst port\\80};
+\node[f,fill=blue!8,minimum width=14mm,right=0pt of d] (e) {Flags\\SYN};
+\node[f,fill=orange!10,minimum width=38mm,right=0pt of e] (p) {Payload\\``GET /index.html''};
+\draw[decorate,decoration={brace,amplitude=5pt}] (a.north west) -- (e.north east) node[midway,above=6pt,font=\small] {header};
+\draw[decorate,decoration={brace,amplitude=5pt}] (p.north west) -- (p.north east) node[midway,above=6pt,font=\small] {payload};
+\end{tikzpicture}
+\end{center}
+
+\subsection{IP addresses and ports}
+An \textbf{IP address} (for example \texttt{192.168.1.10}) identifies a machine. A \textbf{port} is a number from 0 to 65{,}535 that identifies a program (a \emph{service}) on that machine. Well-known services listen on standard ports:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Port & Service name in NSL-KDD & What it does \\
+\midrule
+20/21 & \code{ftp_data}, \code{ftp} & File Transfer Protocol (data channel / control channel) \\
+22 & \code{ssh} & Secure remote login \\
+23 & \code{telnet} & Old, unencrypted remote login \\
+25 & \code{smtp} & Sending e-mail \\
+53 & \code{domain_u} (UDP) & DNS: translates names like \texttt{srmap.edu.in} to IP addresses \\
+79 & \code{finger} & Old service that reveals user information \\
+80 & \code{http} & Web pages \\
+110 & \code{pop_3} & Downloading e-mail \\
+143 & \code{imap4} & Reading e-mail on the server \\
+443 & \code{http_443} & Secure web (HTTPS) \\
+6000+ & \code{X11} & Remote graphical display on Unix \\
+-- & \code{eco_i}, \code{ecr_i} & ICMP echo request / reply (``ping'') \\
+-- & \code{private}, \code{other} & Ports not in the well-known list \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A \textbf{connection} (also called a flow or a session) is the whole conversation between one source address/port and one destination address/port, from the first packet to the last. \emph{Each row of NSL-KDD describes one connection}, not one packet. This is important: the dataset summarises a whole conversation in 41 numbers.
+
+\subsection{Protocols: TCP, UDP and ICMP}
+A \textbf{protocol} is an agreed set of rules for how two machines talk. The NSL-KDD column \code{protocol_type} has three values:
+
+\begin{description}
+\item[TCP (Transmission Control Protocol)] Reliable and ordered. Before sending data, the two sides perform a \emph{handshake}; every byte is acknowledged; lost packets are re-sent; the connection is closed politely at the end. Used by the web, e-mail, FTP, SSH, telnet. Like registered post with signatures.
+\item[UDP (User Datagram Protocol)] Fire-and-forget. No handshake, no acknowledgements, no guarantee of delivery or order. Fast and light. Used by DNS, video streaming, online games, SNMP. Like dropping postcards into a post box.
+\item[ICMP (Internet Control Message Protocol)] Not for user data but for control and error messages between machines. The best-known use is \texttt{ping}: ``echo request'' and ``echo reply''. Like the post office sending you a ``could not deliver'' note.
+\end{description}
+
+\subsection{The TCP three-way handshake and its flags}
+Each TCP packet carries one-bit \textbf{flags} in its header. The important ones:
+\begin{itemize}
+\item \textbf{SYN} (synchronise): ``I want to open a connection.''
+\item \textbf{ACK} (acknowledge): ``I received your data.''
+\item \textbf{FIN} (finish): ``I am done sending; let us close politely.''
+\item \textbf{RST} (reset): ``Abort this connection immediately'' (or ``nobody is listening here'').
+\item \textbf{URG} (urgent) and \textbf{PSH} (push): rarely used; NSL-KDD counts urgent packets.
+\end{itemize}
+
+A normal TCP connection looks like this:
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+\draw[thick] (0,0) node[above] {\textbf{Client}} -- (0,-6.2);
+\draw[thick] (6,0) node[above] {\textbf{Server}} -- (6,-6.2);
+\draw[->] (0,-0.5) -- node[above,sloped] {SYN (seq = $x$)} (6,-1.1);
+\draw[->] (6,-1.4) -- node[above,sloped] {SYN-ACK (seq = $y$, ack = $x+1$)} (0,-2.0);
+\draw[->] (0,-2.3) -- node[above,sloped] {ACK (ack = $y+1$)} (6,-2.9);
+\draw[->,blue] (0,-3.3) -- node[above,sloped] {data (e.g.\ GET /index.html)} (6,-3.9);
+\draw[->,blue] (6,-4.1) -- node[above,sloped] {data (the web page)} (0,-4.7);
+\draw[->] (0,-5.0) -- node[above,sloped] {FIN} (6,-5.5);
+\draw[->] (6,-5.6) -- node[above,sloped] {FIN-ACK} (0,-6.1);
+\node[right,font=\footnotesize,align=left] at (6.3,-1.6) {three-way\\handshake};
+\node[right,font=\footnotesize] at (6.3,-4.0) {data transfer};
+\node[right,font=\footnotesize] at (6.3,-5.6) {polite close};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Connection status flags in NSL-KDD (\texttt{flag} column)}
+The dataset does not store individual TCP flags. Instead the column \code{flag} summarises \emph{how the whole connection went}. These codes come from the Bro/Zeek network monitor. Learn them; many attacks are visible here.
+
+\begin{center}\small
+\begin{tabular}{@{}p{1.5cm}p{8.6cm}p{4.6cm}@{}}
+\toprule
+Code & Meaning & Typical cause \\
+\midrule
+\textbf{SF} & Normal establishment and normal termination. Handshake completed, data exchanged, closed politely. & Most normal traffic. \\
+\textbf{S0} & Connection attempt seen (SYN), but \emph{no reply} at all. & SYN flood (neptune), scans of closed/filtered ports. \\
+\textbf{REJ} & Connection attempt \emph{rejected} (the server answered with RST). & Port scans hitting closed ports (satan, portsweep). \\
+\textbf{RSTO} & Connection established, then the \emph{originator} (client) aborted with RST. & Some scans, aborted logins. \\
+\textbf{RSTR} & Connection established, then the \emph{responder} (server) aborted with RST. & Server refusing a client mid-way. \\
+\textbf{RSTOS0} & Originator sent SYN then RST; never saw a SYN-ACK. & Stealthy scans. \\
+\textbf{SH} & Originator sent SYN then FIN, never saw SYN-ACK (``half-open''). & Unusual scans. \\
+\textbf{S1} & Established, but not terminated. & Long-lived or cut-off sessions. \\
+\textbf{S2} & Established; originator tried to close, no reply from responder. & Rare. \\
+\textbf{S3} & Established; responder tried to close, no reply from originator. & Rare. \\
+\textbf{OTH} & No SYN seen; traffic was seen ``mid-stream''. & Capture started mid-connection. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In KDDTrain+ all 11 codes occur. In \emph{normal} training traffic only 10 occur (\code{RSTOS0} never appears in normal traffic). This matters for one-hot encoding (Section~\ref{sec:onehot}).
+
+\begin{example}{reading three real rows}
+The first three lines of \code{data/KDDTrain+.txt} begin:
+\begin{lstlisting}
+0,tcp,ftp_data,SF,491,0,...,normal,20
+0,udp,other,SF,146,0,...,normal,15
+0,tcp,private,S0,0,0,...,123,6,1.00,1.00,...,neptune,19
+\end{lstlisting}
+Row 1: a TCP FTP-data connection that finished normally (SF) and carried 491 bytes from client to server. Label \emph{normal}. Row 2: a UDP connection to an unlisted port, 146 bytes, normal. Row 3: a TCP connection to a \code{private} port with status \textbf{S0} (no reply), zero bytes, and in the last 2 seconds there were 123 connections to the same host with a SYN-error rate of 1.00 (100\%). That is the fingerprint of a SYN flood: the label is \emph{neptune}, a DoS attack. The last number in each row (20, 15, 19) is the ``difficulty'' (Section~\ref{sec:difficulty}).
+\end{example}
+
+\section{What is an attack?}
+An \textbf{attack} (or intrusion) is any attempt to break one of the three classic security goals, the \textbf{CIA triad}:
+\begin{description}
+\item[Confidentiality] Only authorised people can read the data. (Broken by stealing passwords or files.)
+\item[Integrity] Data and systems are not changed without permission. (Broken by planting a rootkit.)
+\item[Availability] The service works when legitimate users need it. (Broken by flooding a server.)
+\end{description}
+
+NSL-KDD groups its 39 attack types into four families. Our code maps each attack name to a family in the dictionary \code{ATTACK_CATEGORY} in \code{src/data.py}.
+
+\subsection{DoS -- Denial of Service}
+Goal: make a service unavailable by exhausting its resources (memory, CPU, bandwidth, connection tables).
+\begin{itemize}
+\item \textbf{neptune (SYN flood).} The attacker sends thousands of SYN packets, often from forged addresses, and never completes the handshake. The server keeps a half-open entry for each one until its table is full; real users can no longer connect. In the data: \code{flag=S0}, many connections in 2 seconds (\code{count} high), \code{serror_rate} near 1. Neptune is by far the most common attack in KDDTrain+ (41{,}214 rows).
+\item \textbf{smurf.} The attacker sends ICMP echo requests (pings) to a broadcast address with the victim's address forged as the sender. Every machine on that network replies to the victim, who is drowned in ICMP replies. In the data: \code{protocol_type=icmp}, \code{service=ecr_i}, large \code{src_bytes} (1{,}032 bytes is typical), very high \code{count}.
+\item \textbf{teardrop, pod (ping of death), land, back.} Malformed fragments (\code{wrong_fragment}$>0$), oversized pings, packets whose source equals destination (\code{land=1}), and Apache requests with thousands of slashes.
+\item \textbf{Test-only DoS:} apache2, mailbomb, processtable, udpstorm, worm.
+\end{itemize}
+
+\subsection{Probe -- surveillance and scanning}
+Goal: map the network before attacking. Which machines are alive? Which ports are open? Which software versions run there?
+\begin{itemize}
+\item \textbf{portsweep.} Try many ports on one host to see which are open. Many \code{REJ}/\code{RSTO} flags, many different services (\code{diff_srv_rate} high).
+\item \textbf{ipsweep.} Ping many addresses to see which hosts are alive (ICMP, many destinations).
+\item \textbf{nmap.} The famous open-source scanner, in its many scanning modes.
+\item \textbf{satan.} An old automated vulnerability scanner that probes many services for known weaknesses.
+\item \textbf{Test-only Probe:} mscan, saint.
+\end{itemize}
+
+\subsection{R2L -- Remote to Local}
+Goal: an outsider with no account gains access to a machine as a local user.
+\begin{itemize}
+\item \textbf{guess\_passwd.} Repeatedly try passwords on telnet/FTP/POP. \code{num_failed_logins}$>0$.
+\item \textbf{warezclient / warezmaster.} Abuse an anonymous FTP server to upload (\emph{warezmaster}) or download (\emph{warezclient}) pirated software (``warez''). Often looks like ordinary FTP traffic, which makes it hard to detect.
+\item \textbf{ftp\_write, imap, phf, multihop, spy.} Exploits of specific services.
+\item \textbf{Test-only R2L:} named, sendmail, snmpgetattack, snmpguess, xlock, xsnoop. Note that \emph{snmpgetattack} is almost identical to normal SNMP traffic; no flow-feature detector can separate them reliably.
+\end{itemize}
+
+\subsection{U2R -- User to Root}
+Goal: a user who already has an ordinary account becomes the administrator (\emph{root}).
+\begin{itemize}
+\item \textbf{buffer\_overflow.} Send a program more input than its buffer holds, overwriting memory so that the attacker's code runs with the program's (root) privileges. Signs: \code{root_shell=1}, \code{num_file_creations}, \code{hot}.
+\item \textbf{rootkit.} A toolkit that hides the attacker's presence (modified system programs) after getting root.
+\item \textbf{loadmodule, perl.} Exploits of specific Unix programs.
+\item \textbf{Test-only U2R:} httptunnel, ps, sqlattack, xterm.
+\end{itemize}
+
+\begin{warn}[Why R2L and U2R are hard]
+DoS and Probe attacks produce \emph{lots} of unusual traffic, so their connection statistics are extreme. R2L and U2R attacks are often a \emph{single} connection whose packet headers look normal; the evil is inside the payload (a password, an exploit). NSL-KDD keeps only a few content features (Section~\ref{sec:features}), so these families are much harder for every detector. Expect lower detection rates for them in \code{results/e4_category_rates.csv}.
+\end{warn}
+
+\section{Intrusion Detection Systems (IDS)}
+An \textbf{Intrusion Detection System} watches activity and raises \emph{alerts} when it sees something malicious. (An \emph{Intrusion Prevention System}, IPS, also blocks it automatically.)
+
+\subsection{Where does it watch? Host vs network}
+\begin{description}
+\item[Host-based IDS (HIDS)] runs on one computer and inspects its logs, system calls, file changes. Example: OSSEC, Wazuh.
+\item[Network-based IDS (NIDS)] sits on the network (for example on a mirror port of a switch) and inspects traffic for many machines at once. Examples: Snort, Suricata, Zeek. \textbf{Our project is a NIDS}, working on connection summaries.
+\end{description}
+
+\subsection{How does it decide? Signature vs anomaly}
+\begin{description}
+\item[Signature-based (misuse) detection] keeps a database of patterns of \emph{known} attacks, like an antivirus. Example Snort rule idea: ``alert if a TCP packet to port 80 contains the string \texttt{/etc/passwd}''. Very precise for known attacks, very few false alarms, but \emph{blind to new (zero-day) attacks} and needs constant rule updates.
+\item[Anomaly-based detection] learns a model of \emph{normal} behaviour and alerts on deviations. Can catch never-seen attacks, but also flags unusual-yet-harmless activity (false alarms).
+\end{description}
+
+\begin{analogy}[Analogy: two security guards]
+Guard A has a book of photographs of known criminals and stops only those people (signature-based). Guard B has watched every employee walk in for years and stops anyone who behaves oddly, even someone not in any book (anomaly-based). Guard A never stops an innocent employee but misses a new criminal; Guard B catches new criminals but sometimes stops an employee who simply came at a strange hour. Our project builds Guard B.
+\end{analogy}
+
+\subsection{False positives, false negatives, and the SOC}
+Every alarm decision has four possible outcomes (more in Section~\ref{sec:metrics}):
+\begin{itemize}
+\item \textbf{True positive (TP):} attack, and we raised an alarm. Good.
+\item \textbf{True negative (TN):} normal, and we stayed quiet. Good.
+\item \textbf{False positive (FP), ``false alarm'':} normal, but we raised an alarm.
+\item \textbf{False negative (FN), ``miss'':} attack, but we stayed quiet.
+\end{itemize}
+
+Real organisations route IDS alerts to a \textbf{Security Operations Centre (SOC)}, where human analysts investigate each alert. Both error types cost money:
+\begin{itemize}
+\item Too many \textbf{false positives} cause \emph{alert fatigue}. If a SOC receives 10{,}000 alerts a day and 9{,}900 are false, analysts start ignoring alerts, and the real one is missed anyway.
+\item A \textbf{false negative} can mean a breach that nobody notices for months.
+\end{itemize}
+
+\begin{example}{the base-rate problem}
+A large network sees 1{,}000{,}000 connections per day, of which 100 are attacks. A detector catches 99\% of attacks and wrongly flags only 1\% of normal connections. That sounds excellent. But 1\% of 999{,}900 normal connections is 9{,}999 false alarms, versus 99 true alarms. Only $99/(99+9999)\approx1\%$ of alarms are real! This is why the false-positive rate matters so much, and why we fix our threshold to target a \emph{known} false-alarm rate (5\% on normal validation data, Section~\ref{sec:threshold}).
+\end{example}
+
+\begin{selfcheck}
+\begin{enumerate}[label=I.\arabic*]
+\item Each row of NSL-KDD describes a packet, a connection, or a host?
+\item Which protocol has a handshake: TCP, UDP or ICMP?
+\item A row has \code{flag=S0} and \code{serror_rate=1.00} with \code{count=200}. Which attack family and which attack is it most likely to be?
+\item Which attack family does \emph{smurf} belong to, and which protocol does it use?
+\item Why is a signature-based IDS unable to detect a zero-day attack?
+\item Name one reason why R2L and U2R attacks are harder to detect from connection statistics.
+\item A detector has 2\% false-positive rate on a network with 500{,}000 normal connections per day. How many false alarms per day is that?
+\item What does the ``A'' in the CIA triad stand for, and which attack family targets it?
+\end{enumerate}
+\end{selfcheck}
+
+\begin{answers}[Answers to Part I]
+\begin{enumerate}[label=I.\arabic*]
+\item A connection (a whole conversation between two endpoints).
+\item TCP (SYN, SYN-ACK, ACK).
+\item DoS; most likely \emph{neptune} (SYN flood): many half-open connections with no reply.
+\item DoS; ICMP (echo replies, service \code{ecr_i}).
+\item It only matches patterns of attacks already in its database; a zero-day attack has no pattern yet.
+\item The malicious part is in the payload (content), while headers and timing look normal; often only a single connection is involved.
+\item $0.02\times500{,}000=10{,}000$ false alarms per day.
+\item Availability; DoS attacks.
+\end{enumerate}
+\end{answers}
+
+\clearpage
+% =====================================================================
+\part{The Datasets}
+% =====================================================================
+
+\section{History: from DARPA 1998 to KDD Cup 99 to NSL-KDD}
+\begin{description}
+\item[1998: DARPA / MIT Lincoln Laboratory.] To evaluate IDS research, MIT Lincoln Lab simulated a US Air Force local network for several weeks, injected many attacks, and recorded all raw traffic (tcpdump files).
+\item[1999: KDD Cup 99.] For the KDD Cup data-mining competition, the raw traffic was turned into connection records with 41 features each (the features were designed by Lee and Stolfo using data-mining of the traffic). The full training set has about 4.9 million records; most people used the ``10\%'' subset of about 494{,}000 records. For a decade this was \emph{the} IDS benchmark.
+\item[2009: NSL-KDD.] Tavallaee \emph{et al.}\ (``A detailed analysis of the KDD CUP 99 data set'') found serious problems: about 78\% of training records and 75\% of test records were \emph{duplicates}. They removed duplicates and re-sampled records so that easy records were under-represented. The result is NSL-KDD, the dataset we use.
+\end{description}
+
+\subsection{Why do redundant records matter?}
+\begin{itemize}
+\item \textbf{Bias in training.} If one SYN-flood record appears 100{,}000 times, a learning algorithm spends almost all its effort on it and treats rare (but dangerous) records such as U2R as unimportant.
+\item \textbf{Inflated test scores.} If the test set is full of copies of easy records, almost any model scores 98\% accuracy and the benchmark can no longer tell good models from bad ones.
+\item \textbf{Leakage.} Identical records in train and test mean the model is partly tested on data it has memorised.
+\end{itemize}
+
+\subsection{The difficulty column and KDDTest-21}\label{sec:difficulty}
+Tavallaee \emph{et al.}\ trained 7 well-known classifiers 3 times each (21 learners) and counted, for every record, how many of the 21 learners classified it correctly. That count (0--21) is the \textbf{difficulty} column, the 43rd value on each line. Despite its name, \emph{a higher number means easier}. In KDDTrain+ it ranges from 0 to 21 with a median of 20.
+
+\textbf{KDDTest-21} is the subset of KDDTest+ \emph{without} the records that all 21 learners got right (difficulty 21). It is therefore much harder. We do not use the difficulty column as a feature; \code{src/data.py} reads it only so the columns line up.
+
+\subsection{The three files we use}
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+File & Records & Attacks & Role in our project \\
+\midrule
+\code{KDDTrain+.txt} & 125{,}973 & 58{,}630 & We use only its 67{,}343 \emph{normal} records (training + validation pool) \\
+\code{KDDTest+.txt} & 22{,}544 & 12{,}833 & Main test set; 17 attack types not in training \\
+\code{KDDTest-21.txt} & 11{,}850 & 9{,}698 & Hard test set \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Class balance per family (counted from the files with our category mapping):
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+File & Normal & DoS & Probe & R2L & U2R \\
+\midrule
+KDDTrain+ & 67{,}343 & 45{,}927 & 11{,}656 & 995 & 52 \\
+KDDTest+ & 9{,}711 & 7{,}460 & 2{,}421 & 2{,}752 & 200 \\
+KDDTest-21 & 2{,}152 & 4{,}344 & 2{,}402 & 2{,}752 & 200 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Notice that R2L and U2R are much more common in the test files than in training. That is deliberate in NSL-KDD and makes the test harder. The 17 attack names that appear in KDDTest+ but never in KDDTrain+ are: apache2, httptunnel, mailbomb, mscan, named, processtable, ps, saint, sendmail, snmpgetattack, snmpguess, sqlattack, udpstorm, worm, xlock, xsnoop, xterm. Since we never use attack records for training at all, \emph{every} attack is ``unseen'' for our detectors, but these 17 are unseen even for supervised methods.
+
+\section{All 41 features explained}\label{sec:features}
+The features are grouped into four families. ``Type'' is C = continuous number, D = discrete/categorical, B = binary (0/1), R = rate between 0 and 1.
+
+\subsection*{Group 1: Basic features (from packet headers of the single connection)}
+{\small
+\begin{longtable}{@{}r p{3.6cm} c p{6.3cm} p{2.6cm}@{}}
+\toprule
+\# & Name & Type & Meaning & Example \\
+\midrule\endhead
+1 & \code{duration} & C & Length of the connection in seconds. & 0 (most), 2{,}000 \\
+2 & \code{protocol_type} & D & tcp, udp or icmp. & tcp \\
+3 & \code{service} & D & Destination network service (70 values in training; 26 in normal training traffic). & http, private \\
+4 & \code{flag} & D & Connection status (SF, S0, REJ\dots, see Part I). & SF \\
+5 & \code{src_bytes} & C & Bytes sent from source (client) to destination. & 491 \\
+6 & \code{dst_bytes} & C & Bytes sent from destination back to source. & 0, 8{,}153 \\
+7 & \code{land} & B & 1 if source and destination address \emph{and} port are equal (the ``land'' attack). & 0 \\
+8 & \code{wrong_fragment} & C & Number of wrong (malformed) IP fragments. & 0; $>0$ in teardrop/pod \\
+9 & \code{urgent} & C & Number of packets with the URG flag. & 0 \\
+\bottomrule
+\end{longtable}}
+
+\subsection*{Group 2: Content features (looking inside the payload, domain knowledge)}
+{\small
+\begin{longtable}{@{}r p{3.6cm} c p{6.3cm} p{2.6cm}@{}}
+\toprule
+\# & Name & Type & Meaning & Example \\
+\midrule\endhead
+10 & \code{hot} & C & Number of ``hot'' indicators: actions such as entering a system directory, creating or executing programs. & 0, 2 \\
+11 & \code{num_failed_logins} & C & Failed login attempts in the connection. & 0; $>0$ in guess\_passwd \\
+12 & \code{logged_in} & B & 1 if the login succeeded. & 1 for web/FTP sessions \\
+13 & \code{num_compromised} & C & Number of ``compromised'' conditions (e.g.\ file-not-found errors, jump commands). & 0 \\
+14 & \code{root_shell} & B & 1 if a root (administrator) shell was obtained. & 1 in buffer\_overflow \\
+15 & \code{su_attempted} & B & 1 if the \texttt{su root} command was tried. & 0 \\
+16 & \code{num_root} & C & Number of operations performed as root. & 0 \\
+17 & \code{num_file_creations} & C & Number of file-creation operations. & 0, 1 \\
+18 & \code{num_shells} & C & Number of shell prompts opened. & 0 \\
+19 & \code{num_access_files} & C & Operations on access-control files (e.g.\ \texttt{/etc/passwd}). & 0 \\
+20 & \code{num_outbound_cmds} & C & Outbound commands in an FTP session. \textbf{Always 0 in NSL-KDD, so we drop it.} & 0 \\
+21 & \code{is_host_login} & B & 1 if the login is on the ``host'' (privileged) list. & 0 \\
+22 & \code{is_guest_login} & B & 1 if it is a guest/anonymous login. & 1 in warezclient \\
+\bottomrule
+\end{longtable}}
+
+\subsection*{Group 3: Time-based traffic features (window: the last 2 seconds)}
+These compare the current connection with all connections in the \emph{past two seconds}. ``Same host'' means the same destination IP as the current connection; ``same service'' means the same destination port/service.
+{\small
+\begin{longtable}{@{}r p{3.6cm} c p{6.3cm} p{2.6cm}@{}}
+\toprule
+\# & Name & Type & Meaning & Example \\
+\midrule\endhead
+23 & \code{count} & C & Connections to the same host in the past 2\,s. & 2; 123 in neptune \\
+24 & \code{srv_count} & C & Connections to the same service in the past 2\,s. & 2 \\
+25 & \code{serror_rate} & R & Fraction of the \code{count} connections with SYN errors (S0, S1, S2, S3). & 0.00; 1.00 in SYN flood \\
+26 & \code{srv_serror_rate} & R & Same, among the \code{srv_count} connections. & 0.00 \\
+27 & \code{rerror_rate} & R & Fraction of \code{count} connections with REJ errors. & high in scans \\
+28 & \code{srv_rerror_rate} & R & Same, among \code{srv_count} connections. & 0.00 \\
+29 & \code{same_srv_rate} & R & Fraction of \code{count} connections to the same service. & 1.00 \\
+30 & \code{diff_srv_rate} & R & Fraction of \code{count} connections to different services. & high in portsweep \\
+31 & \code{srv_diff_host_rate} & R & Fraction of \code{srv_count} connections to different hosts. & high in ipsweep \\
+\bottomrule
+\end{longtable}}
+
+\subsection*{Group 4: Host-based traffic features (window: the last 100 connections to the same host)}
+Slow attackers can spread a scan over minutes to avoid the 2-second window. These features use the last 100 connections to the same destination host instead.
+{\small
+\begin{longtable}{@{}r p{4.4cm} c p{5.6cm} p{2.5cm}@{}}
+\toprule
+\# & Name & Type & Meaning & Example \\
+\midrule\endhead
+32 & \code{dst_host_count} & C & Connections to the same host (among last 100; max 255). & 150, 255 \\
+33 & \code{dst_host_srv_count} & C & Of those, connections to the same service. & 25 \\
+34 & \code{dst_host_same_srv_rate} & R & Fraction to the same service. & 0.17 \\
+35 & \code{dst_host_diff_srv_rate} & R & Fraction to different services. & 0.03 \\
+36 & \code{dst_host_same_src_port_rate} & R & Fraction from the same source port. & 0.17 \\
+37 & \code{dst_host_srv_diff_host_rate} & R & Fraction of same-service connections to different hosts. & 0.00 \\
+38 & \code{dst_host_serror_rate} & R & Fraction with SYN errors. & 1.00 in neptune \\
+39 & \code{dst_host_srv_serror_rate} & R & Same, same-service connections. & 1.00 in neptune \\
+40 & \code{dst_host_rerror_rate} & R & Fraction with REJ errors. & 0.05 \\
+41 & \code{dst_host_srv_rerror_rate} & R & Same, same-service connections. & 0.00 \\
+\bottomrule
+\end{longtable}}
+
+After the 41 features, every line has \textbf{column 42: \code{label}} (the attack name, or \texttt{normal}) and \textbf{column 43: \code{difficulty}} (0--21). Our loader reads all 43 columns using the names in the list \code{COLUMNS} in \code{src/data.py}.
+
+\begin{codebox}[In the code: labels]
+\code{load_raw()} in \code{src/data.py} adds two new columns: \code{y} (0 = normal, 1 = attack), used only for \emph{evaluation}, and \code{category} (Normal, DoS, Probe, R2L, U2R; any unknown name would become ``Other''), used for the per-family detection rates.
+\end{codebox}
+
+\section{Limitations of NSL-KDD}
+Be ready to admit these in any viva or review:
+\begin{itemize}
+\item \textbf{Old traffic.} Recorded in 1998: no modern web applications, no HTTPS everywhere, no cloud, no IoT, no modern malware.
+\item \textbf{Synthetic.} Background traffic was generated by scripts, not real users.
+\item \textbf{Known artefacts.} Some features (e.g.\ TTL-like artefacts in the original DARPA data) make attacks unrealistically easy to spot; some test attacks (snmpgetattack) are indistinguishable from normal traffic.
+\item \textbf{Small rare classes.} Only 52 U2R records in training.
+\end{itemize}
+Why do we still use it? It is the most widely used benchmark, so our results can be compared with almost every paper, including the quantum anomaly-detection paper by Hdaib \emph{et al.}; its connection features are small and tabular, which suits an 8-qubit model; and KDDTest-21 gives a ready-made ``hard'' test.
+
+\section{Modern datasets for future work}
+\begin{description}
+\item[UNSW-NB15] (Moustafa \& Slay, 2015, UNSW Canberra). About 2.5 million records, 49 features, 9 modern attack families (Fuzzers, Analysis, Backdoors, DoS, Exploits, Generic, Reconnaissance, Shellcode, Worms). Official train/test CSVs of about 175k/82k records.
+\item[CIC-IDS2017] (Sharafaldin \emph{et al.}, Canadian Institute for Cybersecurity). Five days of realistic traffic with brute force, DoS/DDoS, web attacks, infiltration, botnet, port scans; about 80 flow features produced by the CICFlowMeter tool. Large (millions of flows), with some known labelling issues.
+\item[CIC IoT 2023] (CIC). Traffic from a lab of over 100 real IoT devices with 33 attacks in 7 classes (DDoS, DoS, recon, web-based, brute force, spoofing, Mirai). Good for an IoT angle.
+\end{description}
+Section~\ref{sec:newdataset} explains, step by step, how to plug any of these into our code.
+
+\begin{selfcheck}
+\begin{enumerate}[label=II.\arabic*]
+\item What fraction of the original KDD Cup 99 training records were duplicates, approximately?
+\item Is a record with difficulty 21 easy or hard? Is it in KDDTest-21?
+\item How many records of KDDTrain+ do we use for training in one run? From which class?
+\item Which feature do we drop and why?
+\item Explain the difference between \code{count} and \code{dst_host_count}.
+\item A connection has \code{num_failed_logins = 4} and \code{service = telnet}. Which attack is likely?
+\item Why are R2L and U2R more common in KDDTest+ than in KDDTrain+, and why does that matter?
+\item Name two modern datasets and one advantage each has over NSL-KDD.
+\end{enumerate}
+\end{selfcheck}
+
+\begin{answers}[Answers to Part II]
+\begin{enumerate}[label=II.\arabic*]
+\item About 78\% (and about 75\% of test records).
+\item Easy: all 21 reference learners classified it correctly. It is \emph{not} in KDDTest-21.
+\item 5{,}000 records, all normal (another 5{,}000 disjoint normal records are used for validation).
+\item \code{num_outbound_cmds}, because it is always 0 and therefore carries no information.
+\item \code{count}: connections to the same host in the last 2 seconds. \code{dst_host_count}: connections to the same host among the last 100 connections (catches slow attacks).
+\item guess\_passwd (R2L).
+\item The dataset creators wanted a harder, more balanced test. It means good training accuracy does not guarantee good test performance, and families rare in training must still be detected.
+\item For example UNSW-NB15 (modern attack families) and CIC-IDS2017 (realistic multi-day traffic with modern attacks), or CIC IoT 2023 (real IoT devices).
+\end{enumerate}
+\end{answers}
+
+\clearpage
+% =====================================================================
+\part{Machine Learning from Zero}
+% =====================================================================
+
+\section{What is machine learning?}
+In ordinary programming, a human writes the rules: ``if \code{serror_rate} $>0.9$ and \code{count} $>100$ then alarm''. In \textbf{machine learning (ML)} we give the computer \emph{examples} and an algorithm \emph{finds} the rules (the \emph{model}) automatically, by adjusting numbers called \textbf{parameters} (or weights).
+
+Some vocabulary we will use all the time:
+\begin{itemize}
+\item A \textbf{sample} (record, instance) is one example: one row, one connection.
+\item A \textbf{feature} is one column describing the sample (e.g.\ \code{src_bytes}). A sample with $d$ features is a vector $\mathbf{x}\in\mathbb{R}^d$.
+\item A \textbf{label} is the answer we would like to predict (normal or attack).
+\item \textbf{Training} means adjusting the parameters on training data. \textbf{Inference} (or scoring) means applying the trained model to new data.
+\end{itemize}
+
+\subsection{Supervised, unsupervised and one-class learning}
+\begin{description}
+\item[Supervised learning] Training data contains labels. The model learns the mapping ``features $\to$ label''. Example: train a classifier on normal \emph{and} attack records. Works very well on known attacks; struggles with attack types not in training.
+\item[Unsupervised learning] No labels. The model finds structure by itself: clusters, compressed representations, densities.
+\item[One-class learning / novelty detection] A special case that is our setting: the training data contains \emph{only one class} (normal traffic). The model learns what ``normal'' looks like and gives every new sample an \textbf{anomaly score}; high means ``unlike normal''.
+\end{description}
+
+\begin{idea}{Why one-class learning for intrusion detection?}
+Attack labels are expensive (an expert must analyse each attack), go out of date quickly, and do not exist for tomorrow's attack. Normal traffic, on the other hand, is plentiful. A one-class detector never sees an attack during training, so every attack at test time is ``new'' to it, which is exactly the realistic zero-day scenario. In our project, attack labels are used \textbf{only} to measure performance at the very end.
+\end{idea}
+
+\subsection{Train, validation and test sets; data leakage}
+We split data into three disjoint parts:
+\begin{description}
+\item[Training set] used to fit the parameters. (Ours: 5{,}000 normal records.)
+\item[Validation set] used to make decisions that are not parameters: thresholds, normalisation statistics, model choice. (Ours: 5{,}000 other normal records, used for the threshold and the z-scores of fusion.)
+\item[Test set] used once, at the end, to report performance. (Ours: KDDTest+ and KDDTest-21.)
+\end{description}
+
+\textbf{Data leakage} happens when information from the test set influences training or decisions, which makes results look better than they really are. Examples:
+\begin{itemize}
+\item fitting the scaler or PCA on train \emph{and} test together;
+\item choosing the threshold by looking at test labels;
+\item trying 50 settings and reporting the one with the best test score.
+\end{itemize}
+In our code every preprocessing step is fitted on normal training data only (\code{Preprocessor.fit} and \code{make_split} in \code{src/data.py}), and every decision uses normal validation data only. That is why our results are trustworthy.
+
+\section{Preparing features}
+\subsection{Categorical features and one-hot encoding}\label{sec:onehot}
+ML models need numbers. \code{protocol_type} has the values tcp, udp, icmp. If we coded them as 1, 2, 3 the model would think ``udp is between tcp and icmp'', which is meaningless. \textbf{One-hot encoding} creates one 0/1 column per value:
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+protocol\_type & is\_tcp & is\_udp & is\_icmp \\
+\midrule
+tcp & 1 & 0 & 0 \\
+udp & 0 & 1 & 0 \\
+icmp & 0 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+We one-hot encode \code{protocol_type}, \code{service} and \code{flag}. The encoder is fitted on \emph{normal} training traffic only, which contains 3 protocols, 26 services and 10 flags. With 37 numeric columns (41 minus 3 categorical minus the dropped \code{num_outbound_cmds}) this gives $37+3+26+10=\mathbf{76}$ features. A service or flag value that never appears in normal traffic (for example \code{RSTOS0}) becomes an all-zero row in its group (\code{handle_unknown="ignore"}); the record is still scored normally.
+
+\subsection{Skewed numbers and the log transform}
+\code{src_bytes} in normal traffic has median 233 but maximum about 90 million. If we feed raw byte counts to a model, a single huge value dominates everything. The transform $x\mapsto\log(1+x)$ (\code{np.log1p}) squashes large values while keeping 0 at 0:
+\[\log(1+0)=0,\quad \log(1+233)\approx5.46,\quad \log(1+90{,}000{,}000)\approx18.3.\]
+The ``$+1$'' avoids $\log 0=-\infty$. Our code applies it to all numeric columns (after clipping negatives to 0, though there are none).
+
+\subsection{Standardisation (z-scoring)}
+After the log, each column $j$ is standardised:
+\[ z_j = \frac{x_j-\mu_j}{\sigma_j}, \]
+where $\mu_j$ and $\sigma_j$ are the mean and standard deviation of column $j$ \emph{in normal training traffic}. Now every column has mean 0 and standard deviation 1 on normal traffic, so no column dominates just because of its units. A value of $z=3$ means ``three standard deviations above normal''. We then clip to $[-10,10]$, because a column that is almost constant in normal traffic (tiny $\sigma$) can produce enormous $z$ values for attacks.
+
+\begin{example}{standardising one column}
+Suppose (after log) a column has normal mean $\mu=5$ and standard deviation $\sigma=2$. A new record has value 11: $z=(11-5)/2=3$. Another has 4: $z=-0.5$. A third has 61: $z=28$, which is clipped to 10.
+\end{example}
+
+\begin{warn}[Constant columns]
+If a column is constant in normal traffic, its $\sigma$ is 0. scikit-learn's \code{StandardScaler} then uses $\sigma=1$ (it does not divide by zero), so the column is only shifted. Attack values in such columns can still be large; the clip to $[-10,10]$ keeps them under control.
+\end{warn}
+
+\section{PCA: Principal Component Analysis}
+Our quantum circuit has 8 qubits and each qubit holds one number, so we must compress 76 features into 8. PCA is the standard tool.
+
+\subsection{Intuition}
+\begin{analogy}[Analogy: photographing a pencil]
+To show someone the shape of a pencil in one photograph, you photograph it from the side, not from the end. From the side, the photo captures the direction in which the pencil ``spreads'' the most. PCA finds the best ``camera directions'' for a cloud of data points: the directions along which the data varies the most. Keeping the top $k$ directions keeps most of the information in only $k$ numbers.
+\end{analogy}
+
+\subsection{The mathematics}
+Let the (centred) data matrix be $X\in\mathbb{R}^{N\times d}$ ($N$ samples, $d$ features, each column with mean 0). The \textbf{covariance matrix} is
+\[ C=\frac{1}{N-1}X^\top X\in\mathbb{R}^{d\times d},\qquad C_{jk}=\text{cov}(x_j,x_k). \]
+Diagonal entries are variances; off-diagonal entries say how two features move together. PCA computes the \textbf{eigenvectors} $\mathbf{v}_1,\dots,\mathbf{v}_d$ and \textbf{eigenvalues} $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_d\ge0$ of $C$:
+\[ C\mathbf{v}_i=\lambda_i\mathbf{v}_i. \]
+\begin{itemize}
+\item $\mathbf{v}_1$ is the direction of maximum variance; $\lambda_1$ is the variance along it.
+\item $\mathbf{v}_2$ is the direction of maximum remaining variance, perpendicular to $\mathbf{v}_1$; and so on.
+\item The \textbf{explained variance ratio} of the first $k$ components is $(\lambda_1+\dots+\lambda_k)/(\lambda_1+\dots+\lambda_d)$.
+\item The new features (principal components, ``PCs'') of a sample $\mathbf{x}$ are its projections: $p_i=\mathbf{v}_i^\top\mathbf{x}$.
+\end{itemize}
+
+\begin{example}{PCA in two dimensions by hand}
+Five centred points: $(2,1),(1,2),(0,0),(-1,-2),(-2,-1)$.\\
+Variances: $\mathrm{var}(x)=\frac{4+1+0+1+4}{4}=2.5$, $\mathrm{var}(y)=2.5$. Covariance: $\frac{2+2+0+2+2}{4}=2$.
+\[ C=\begin{pmatrix}2.5&2\\2&2.5\end{pmatrix}. \]
+Eigenvalues: solve $(2.5-\lambda)^2-4=0\Rightarrow\lambda=2.5\pm2$, so $\lambda_1=4.5$, $\lambda_2=0.5$.\\
+Eigenvectors: $\mathbf{v}_1=\tfrac{1}{\sqrt2}(1,1)$ (the diagonal), $\mathbf{v}_2=\tfrac1{\sqrt2}(1,-1)$.\\
+Explained variance of PC1: $4.5/(4.5+0.5)=90\%$. So one number per point keeps 90\% of the spread.\\
+Point $(2,1)$ becomes $p_1=(2+1)/\sqrt2\approx2.12$. Point $(1,2)$ also gives $2.12$; they differ only in PC2 ($\pm0.71$), which we would throw away.
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\draw[->,gray] (-3,0)--(3,0) node[right] {$x$};
+\draw[->,gray] (0,-3)--(0,3) node[above] {$y$};
+\foreach \p in {(2,1),(1,2),(0,0),(-1,-2),(-2,-1)} \fill[blue] \p circle (2.5pt);
+\draw[->,very thick,red] (0,0)--(2.2,2.2) node[above right] {$\mathbf{v}_1$ ($\lambda=4.5$)};
+\draw[->,very thick,orange] (0,0)--(1,-1) node[below right] {$\mathbf{v}_2$ ($\lambda=0.5$)};
+\draw[dashed,gray] (2,1)--(1.5,1.5); \draw[dashed,gray] (1,2)--(1.5,1.5);
+\end{tikzpicture}
+\end{center}
+\end{example}
+
+\begin{codebox}[In the code: PCA]
+\code{make_split()} in \code{src/data.py} fits \code{PCA(n_components=k)} on the 5{,}000 normal training records (76 features each) and transforms train, validation and both test sets. It then re-standardises the $k$ PCA outputs with training statistics, and stores the explained variance ratio in \code{"explained_var"}. For the main model $k=8$.
+\end{codebox}
+
+\begin{warn}[PCA loses information]
+Whatever lies outside the top 8 directions of \emph{normal} traffic is thrown away. An attack that differs from normal only in a discarded direction becomes invisible to every 8-feature model. That is why we also report an ``AE on all features'' reference that sees all 76 columns.
+\end{warn}
+
+\subsection{From PCA values to angles}
+The quantum model needs angles in $[0,\pi]$ (Part IV explains why). For each of the 8 components, \code{make_split} computes the 1st and 99th percentiles $\ell_i,h_i$ on normal training data and maps
+\[ a_i=\pi\cdot\mathrm{clip}\!\left(\frac{p_i-\ell_i}{h_i-\ell_i},\,0,\,1\right). \]
+So 98\% of normal values spread over $[0,\pi]$, and extreme values (many of them attacks) are pinned at $0$ or $\pi$. Using percentiles instead of min/max makes the mapping robust to a few outliers.
+
+\begin{example}{angle mapping}
+If for component 1 the 1st percentile is $-1.8$ and the 99th is $2.2$: a value $p=0.2$ maps to $\pi\cdot(0.2+1.8)/4=\pi/2\approx1.571$. A value $p=7$ maps to $\pi\cdot\mathrm{clip}(2.2,0,1)=\pi$.
+\end{example}
+
+\section{Neural networks}
+\subsection{A single neuron}
+A neuron computes a weighted sum of its inputs plus a bias, then applies a non-linear \textbf{activation function} $\phi$:
+\[ y=\phi\!\left(\sum_j w_jx_j+b\right). \]
+Common activations: $\tanh(z)$ (output in $(-1,1)$, used in our autoencoders), ReLU $\max(0,z)$, sigmoid $1/(1+e^{-z})$. Without the non-linearity, stacking layers would just give another linear function.
+
+\subsection{Layers}
+A \textbf{fully connected (linear) layer} from $d_{\text{in}}$ to $d_{\text{out}}$ neurons computes $\mathbf{y}=\phi(W\mathbf{x}+\mathbf{b})$ with a weight matrix $W\in\mathbb{R}^{d_{\text{out}}\times d_{\text{in}}}$ and bias $\mathbf{b}\in\mathbb{R}^{d_{\text{out}}}$. It has $d_{\text{in}}d_{\text{out}}+d_{\text{out}}$ parameters.
+
+\begin{example}{counting parameters of our autoencoders}
+Classical AE $8\to32\to16\to4\to16\to32\to8$:
+\[ (8\cdot32+32)+(32\cdot16+16)+(16\cdot4+4)+(4\cdot16+16)+(16\cdot32+32)+(32\cdot8+8) \]
+\[ =288+528+68+80+544+264=1{,}772 \text{ parameters.}\]
+Tiny AE $8\to4\to8$: $(8\cdot4+4)+(4\cdot8+8)=36+40=76$ parameters. The QAE has 32 parameters, so the Tiny AE is the classical model ``of the same size''.
+\end{example}
+
+\subsection{Loss functions}
+The \textbf{loss} measures how wrong the model is on the training data. For reconstruction we use the \textbf{mean squared error (MSE)}:
+\[ L=\frac1{Bd}\sum_{b=1}^{B}\sum_{j=1}^d\left(\hat x_{bj}-x_{bj}\right)^2. \]
+Training means: find parameters that make $L$ small.
+
+\subsection{Gradient descent}
+The gradient $\nabla_\theta L$ is the vector of partial derivatives of the loss with respect to every parameter; it points ``uphill''. Gradient descent takes a small step downhill:
+\[ \theta\leftarrow\theta-\eta\,\nabla_\theta L, \]
+where $\eta$ is the \textbf{learning rate}.
+
+\begin{analogy}[Analogy: walking down a foggy hill]
+You stand on a hillside in thick fog and want to reach the valley. You cannot see far, but you can feel the slope under your feet. Take a small step in the steepest downhill direction, then feel again. Step size too large: you overshoot and bounce around. Too small: it takes forever.
+\end{analogy}
+
+\begin{example}{gradient descent on one parameter}
+Loss $L(\theta)=(\theta-3)^2$, gradient $L'(\theta)=2(\theta-3)$, start $\theta=0$, $\eta=0.25$.\\
+Step 1: $L'(0)=-6$, $\theta=0-0.25(-6)=1.5$.\\
+Step 2: $L'(1.5)=-3$, $\theta=1.5+0.75=2.25$.\\
+Step 3: $L'(2.25)=-1.5$, $\theta=2.625$. It approaches the minimum $\theta=3$, halving the distance each step.
+\end{example}
+
+\subsection{Backpropagation}
+A network is a long chain of simple functions. The \textbf{chain rule} of calculus gives the derivative of the loss with respect to every weight, and \textbf{backpropagation} computes all of them efficiently by going backwards from the loss through the layers, re-using intermediate results. Libraries such as PyTorch do this automatically (``autograd''): you write the forward computation, call \code{loss.backward()}, and every parameter's \code{.grad} is filled in. Our quantum simulator is written in PyTorch for exactly this reason: autograd gives us exact gradients of the quantum cost.
+
+\subsection{Mini-batches, epochs and Adam}
+\begin{itemize}
+\item A \textbf{mini-batch} is a small random subset of the training data (ours: 128 for the AEs, 500 for the QAE). Each step uses one batch, which is faster and adds helpful noise.
+\item An \textbf{epoch} is one full pass over the training data. With 5{,}000 records and batch 500, one QAE epoch is 10 steps; we run 12 epochs.
+\item \textbf{Adam} (Kingma \& Ba, 2015) is an improved gradient descent. It keeps a running average of gradients (momentum) and of squared gradients, and gives every parameter its own adaptive step size. It works well with little tuning. Learning rates: $10^{-3}$ (Classical AE), $10^{-2}$ (Tiny AE), $0.05$ (QAE).
+\end{itemize}
+The Adam update for each parameter, for reference ($g$ = gradient, $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$):
+\[ m\leftarrow\beta_1m+(1-\beta_1)g,\quad v\leftarrow\beta_2v+(1-\beta_2)g^2,\quad \theta\leftarrow\theta-\eta\frac{\hat m}{\sqrt{\hat v}+\epsilon}, \]
+where $\hat m,\hat v$ are bias-corrected versions of $m,v$.
+
+\section{Autoencoders and reconstruction error}
+An \textbf{autoencoder (AE)} is a network trained to output its own input. The catch: in the middle there is a narrow \textbf{bottleneck} (latent layer), so it must \emph{compress} and then \emph{decompress}.
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=0.35cm, n/.style={circle,draw,fill=blue!10,minimum size=3mm,inner sep=0pt}]
+\foreach \l/\k/\c in {0/8/blue!10,1/6/blue!10,2/4/blue!10,3/2/orange!30,4/4/green!10,5/6/green!10,6/8/green!10}{
+  \foreach \i in {1,...,\k} \node[n,fill=\c] (n\l-\i) at (\l*1.5,{\i-(\k+1)/2}) {};}
+\foreach \a/\b/\ka/\kb in {0/1/8/6,1/2/6/4,2/3/4/2,3/4/2/4,4/5/4/6,5/6/6/8}{
+  \foreach \i in {1,...,\ka} \foreach \j in {1,...,\kb} \draw[gray!30] (n\a-\i)--(n\b-\j);}
+\node[below] at (0,-5) {input $\mathbf{x}$};
+\node[below] at (4.5,-5) {bottleneck (latent)};
+\node[below] at (9,-5) {output $\hat{\mathbf{x}}$};
+\draw[decorate,decoration={brace,mirror,amplitude=5pt}] (-0.2,-6.8)--(4.2,-6.8) node[midway,below=5pt] {encoder};
+\draw[decorate,decoration={brace,mirror,amplitude=5pt}] (4.8,-6.8)--(9.2,-6.8) node[midway,below=5pt] {decoder};
+\end{tikzpicture}
+\end{center}
+
+\begin{idea}{Why an autoencoder detects anomalies}
+Train it only on normal traffic. It learns to compress and rebuild \emph{normal} patterns very well, because the bottleneck forces it to keep only the regularities of normal data. An attack does not follow those regularities, so it is rebuilt badly. The \textbf{reconstruction error} $s(\mathbf{x})=\frac1d\|\hat{\mathbf{x}}-\mathbf{x}\|^2$ is the anomaly score.
+\end{idea}
+
+\begin{analogy}[Analogy: the specialised translator]
+A translator who has only ever translated weather reports from English to Telugu and back does it perfectly for weather reports. Give them a legal contract and the round-trip translation comes back garbled. The size of the garbling tells you ``this text is not a weather report''.
+\end{analogy}
+
+\begin{codebox}[In the code: autoencoders]
+\code{_AENet} and \code{Autoencoder} in \code{src/models.py}. Encoder: \code{Linear}+\code{Tanh} for each hidden size, then \code{Linear}+\code{Tanh} to the latent size. Decoder mirrors it, with a \emph{linear} last layer (no activation) so outputs can take any value. \code{score()} returns the per-record mean squared error. \code{TinyAutoencoder} is just \code{Autoencoder(hidden=(), lr=1e-2)}.
+\end{codebox}
+
+\section{Two classical one-class detectors}
+\subsection{One-Class SVM}
+A One-Class Support Vector Machine (Sch\"olkopf \emph{et al.}, 2001) draws a tight boundary around the normal training data. With an RBF (Gaussian) kernel, the boundary can be any smooth closed shape. The parameter $\nu\in(0,1]$ is (roughly) the fraction of training points allowed to fall outside the boundary; we use $\nu=0.05$. The anomaly score is the negative signed distance to the boundary: \code{-decision_function(X)}, so points far outside have high scores.
+
+\begin{analogy}[Analogy: the fence]
+A farmer builds the smallest fence that encloses (almost) all the sheep. Anything found far outside the fence is suspicious.
+\end{analogy}
+
+\subsection{Isolation Forest}
+Isolation Forest (Liu \emph{et al.}, 2008) is based on a simple observation: anomalies are \emph{few and different}, so they are easy to separate. Build a random tree: pick a random feature and a random split value, split the data, and repeat until every point is alone. Normal points sit in dense regions and need many splits to isolate; anomalies sit alone and are isolated in a few splits. Average the path length over many trees (we use 200); a short average path means anomalous.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75]
+\draw (0,0) rectangle (6,4);
+\foreach \p in {(1.2,1.3),(1.5,1.6),(1.8,1.2),(1.4,2.0),(2.0,1.7),(1.6,1.0),(2.2,1.4),(1.1,1.8)} \fill[blue] \p circle (2pt);
+\fill[red] (5,3.3) circle (2.5pt) node[above left] {anomaly};
+\draw[thick,orange] (3.5,0)--(3.5,4) node[above] {split 1};
+\draw[thick,orange] (3.5,2.6)--(6,2.6) node[right] {split 2};
+\node[align=left,font=\small] at (9,2) {The anomaly is alone after\\2 random splits; a point in the\\blue cluster needs many more.};
+\end{tikzpicture}
+\end{center}
+
+\section{Overfitting, random seeds and reporting mean $\pm$ std}
+\textbf{Overfitting} means a model memorises the training data (including noise) instead of learning general patterns: training loss is tiny, but performance on new data is poor. For an autoencoder used as a detector, overfitting can mean it learns to reconstruct \emph{everything}, attacks included. Defences: small bottleneck, few epochs, enough data, checking on a validation set.
+
+\textbf{Random seeds.} Training involves randomness: which 5{,}000 records are sampled, initial weights, batch order. A \textbf{seed} is a number that fixes the random-number generator so a run can be repeated exactly. Different seeds give slightly different results. A single run can be lucky; so we repeat every experiment with 5 seeds (\code{SEEDS = [0, 1, 2, 3, 4]}) and report the \textbf{mean $\pm$ standard deviation}.
+
+\begin{example}{mean and standard deviation over seeds}
+Five AUC values: $0.90,0.92,0.91,0.89,0.93$. Mean $=0.910$. Deviations: $-0.01,0.01,0,-0.02,0.02$; squares sum to $0.001$. Sample standard deviation (divide by $n-1=4$): $\sqrt{0.00025}\approx0.016$. Report: $0.910\pm0.016$. (pandas uses $n-1$ by default, which is what our CSV summaries contain.)
+\end{example}
+
+\section{Evaluation metrics}\label{sec:metrics}
+\subsection{The confusion matrix}
+In all our metrics, \textbf{attack is the positive class} ($y=1$).
+\begin{center}
+\begin{tabular}{@{}l|cc@{}}
+ & Predicted attack (alarm) & Predicted normal (quiet) \\
+\midrule
+Actual attack & TP (true positive) & FN (false negative, miss) \\
+Actual normal & FP (false positive, false alarm) & TN (true negative) \\
+\end{tabular}
+\end{center}
+
+\subsection{Accuracy, precision, recall, F1}
+\begin{align*}
+\text{Accuracy}&=\frac{TP+TN}{TP+TN+FP+FN} && \text{fraction of all decisions that are correct}\\
+\text{Precision}&=\frac{TP}{TP+FP} && \text{of all alarms, how many were real attacks}\\
+\text{Recall (TPR)}&=\frac{TP}{TP+FN} && \text{of all attacks, how many we caught}\\
+\text{FPR}&=\frac{FP}{FP+TN} && \text{fraction of normal traffic that raised alarms}\\
+F_1&=\frac{2\cdot\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}} && \text{harmonic mean of precision and recall}
+\end{align*}
+
+\begin{warn}[The accuracy paradox]
+If 99\% of traffic is normal, a ``detector'' that never raises an alarm has 99\% accuracy and catches nothing. Accuracy is meaningless on its own for imbalanced problems. Always look at recall, precision, F1 and, above all, ROC-AUC.
+\end{warn}
+
+\subsection{A complete worked example}
+\begin{example}{eight connections}
+Four normal connections have scores $0.10,0.20,0.35,0.60$. Four attacks have scores $0.30,0.50,0.80,0.90$.\\
+\textbf{Threshold 0.4} (alarm if score $>0.4$). Alarms: $0.50$ (A), $0.60$ (N), $0.80$ (A), $0.90$ (A).\\
+TP $=3$, FP $=1$, FN $=1$ (the attack at 0.30), TN $=3$.\\
+Accuracy $=6/8=0.75$; Precision $=3/4=0.75$; Recall $=3/4=0.75$; FPR $=1/4$; $F_1=0.75$.\\
+\textbf{Threshold 0.7}: alarms $0.80,0.90$, both attacks. TP $=2$, FP $=0$, FN $=2$, TN $=4$. Precision $=1.0$, Recall $=0.5$, $F_1=0.667$.\\
+Raising the threshold increased precision but reduced recall: a trade-off governed by the threshold.
+\end{example}
+
+\subsection{ROC curve and ROC-AUC}
+The \textbf{ROC curve} (Receiver Operating Characteristic) plots recall (TPR) on the $y$-axis against FPR on the $x$-axis, for \emph{every possible threshold}. Very high threshold: no alarms, point $(0,0)$. Very low: everything is an alarm, point $(1,1)$. A good detector climbs steeply towards the top-left corner $(0,1)$.
+
+The \textbf{area under the ROC curve (ROC-AUC, or just AUC)} summarises the curve in one number between 0 and 1. It has a beautiful interpretation:
+\begin{idea}{What AUC means}
+AUC is the probability that a randomly chosen attack gets a \emph{higher} score than a randomly chosen normal record. AUC $=1$: perfect ranking. AUC $=0.5$: random guessing. AUC does not depend on the threshold, which is why it is our main metric.
+\end{idea}
+
+\begin{example}{computing AUC by counting pairs}
+Same eight scores as before. There are $4\times4=16$ (attack, normal) pairs. Count pairs where the attack scores higher:
+attack $0.30$ beats normals $0.10,0.20$: 2; attack $0.50$ beats $0.10,0.20,0.35$: 3; attack $0.80$ beats all 4; attack $0.90$ beats all 4. Total $13$. AUC $=13/16=0.8125$.
+
+ROC points (FPR, TPR) when lowering the threshold through the sorted scores $0.90(A),0.80(A),0.60(N),0.50(A),0.35(N),0.30(A),0.20(N),0.10(N)$:
+$(0,0)\to(0,.25)\to(0,.5)\to(.25,.5)\to(.25,.75)\to(.5,.75)\to(.5,1)\to(.75,1)\to(1,1)$.
+\begin{center}
+\begin{tikzpicture}[scale=3]
+\draw[->] (0,0)--(1.08,0) node[right] {\small FPR};
+\draw[->] (0,0)--(0,1.08) node[above] {\small TPR};
+\foreach \t in {0.25,0.5,0.75,1} {\draw (\t,0)--(\t,-0.02) node[below] {\tiny\t}; \draw (0,\t)--(-0.02,\t) node[left] {\tiny\t};}
+\fill[blue!10] (0,0)--(0,0.25)--(0,0.5)--(0.25,0.5)--(0.25,0.75)--(0.5,0.75)--(0.5,1)--(0.75,1)--(1,1)--(1,0)--cycle;
+\draw[very thick,blue] (0,0)--(0,0.25)--(0,0.5)--(0.25,0.5)--(0.25,0.75)--(0.5,0.75)--(0.5,1)--(0.75,1)--(1,1);
+\draw[dotted] (0,0)--(1,1);
+\node[blue] at (0.65,0.35) {\small area $=0.8125$};
+\end{tikzpicture}
+\end{center}
+The shaded area is exactly $13/16$.
+\end{example}
+
+\subsection{Precision--recall curve and PR-AUC}
+The PR curve plots precision against recall over all thresholds. Its area, computed as \textbf{average precision (AP)}, focuses on how good the alarms are. We report it as PR-AUC (scikit-learn's \code{average_precision_score}). AP is the average of the precision values measured at the rank of each true attack.
+
+\begin{example}{average precision}
+Sorted list: A, A, N, A, N, A, N, N. Precision at each attack: rank 1: $1/1$; rank 2: $2/2$; rank 4: $3/4$; rank 6: $4/6$. AP $=(1+1+0.75+0.667)/4\approx0.854$.
+\end{example}
+Note that PR-AUC depends on the fraction of attacks in the test set: a random detector has PR-AUC equal to that fraction (about $0.57$ for KDDTest+ and $0.82$ for KDDTest-21), not $0.5$.
+
+\section{Thresholds and the 95th-percentile rule}\label{sec:threshold}
+A detector gives a score; an IDS needs a yes/no decision. We need a threshold $\tau$: alarm if score $>\tau$. In a one-class setting we \emph{cannot} tune $\tau$ with attack labels (that would be leakage). The standard label-free rule, used for every model in our project:
+
+\begin{idea}{The 95th-percentile rule}
+Score the 5{,}000 normal \emph{validation} records, sort the scores, and set $\tau$ at the 95th percentile. By construction, about 5\% of normal validation traffic lies above $\tau$, so we expect a false-positive rate of about 5\% on new normal traffic. The same rule for every detector makes the comparison fair.
+\end{idea}
+
+\begin{example}{a 95th percentile}
+Twenty normal validation scores, sorted: $0.01,0.02,\dots,0.19,0.40$ (the first 19 go up in steps of 0.01, the last is 0.40). The 95th percentile with linear interpolation (NumPy's default) lies at position $0.95\times19=18.05$ (0-indexed), i.e.\ between $0.19$ and $0.40$: $0.19+0.05\times0.21\approx0.20$. Only one of the twenty scores (5\%) is above it.
+\end{example}
+
+\begin{codebox}[In the code: threshold]
+\code{THRESH_PCT = 95} in \code{src/experiments.py}; the threshold is \code{np.percentile(r["val"], THRESH_PCT)} inside \code{e1_main}; \code{metrics(y, s, thr)} turns scores into predictions with \code{s > thr}.
+\end{codebox}
+
+\section{Score fusion with z-scores}\label{sec:fusionml}
+Two detectors make different mistakes. Combining them can be better than either alone (an \emph{ensemble}). But their scores live on different scales: the QAE score $1-F$ is between 0 and 1 (often around 0.01--0.1 for normal traffic), while the AE reconstruction error can be any positive number. Simply adding them would let one dominate.
+
+Our \textbf{Quantum--Classical score Fusion (QCF)} rule:
+\begin{enumerate}
+\item On normal validation traffic, compute each detector's mean $\mu_m$ and standard deviation $\sigma_m$.
+\item Convert every score into a z-score: $z_m(\mathbf{x})=(s_m(\mathbf{x})-\mu_m)/\sigma_m$ (``how many normal standard deviations above normal'').
+\item Average: $s_{\text{QCF}}=\alpha z_Q+(1-\alpha)z_C$, with $\alpha=0.5$ fixed in advance.
+\item Threshold the fused score with the same 95th-percentile rule.
+\end{enumerate}
+
+\begin{example}{fusing two scores}
+Normal validation statistics: QAE $\mu_Q=0.02$, $\sigma_Q=0.01$; AE $\mu_C=0.05$, $\sigma_C=0.04$.\\
+Record A: $s_Q=0.05$, $s_C=0.09$. Then $z_Q=3$, $z_C=1$, fused $=2$.\\
+Record B: $s_Q=0.02$, $s_C=0.33$. Then $z_Q=0$, $z_C=7$, fused $=3.5$.\\
+Without standardisation, record A's sum would be $0.14$ and B's $0.35$; the AE scale would have decided everything.
+\end{example}
+
+No attack labels are used anywhere in the fusion, so it stays fully unsupervised. Experiment E4 varies $\alpha$ from 0 (AE only) to 1 (QAE only) to show how sensitive the result is to this choice (but $\alpha=0.5$ was fixed before looking at test data; choosing $\alpha$ by test AUC would be leakage).
+
+\begin{selfcheck}
+\begin{enumerate}[label=III.\arabic*]
+\item What is the difference between supervised and one-class learning? Which one is our project?
+\item Give two examples of data leakage.
+\item Why do we fit the scaler and PCA on normal training data only?
+\item After one-hot encoding with normal-traffic categories, why are there 76 features?
+\item Compute $\log(1+x)$ for $x=0$ and for $x=e^3-1\approx19.1$.
+\item In the 2-D PCA example, what is the explained variance of PC2?
+\item How many parameters does a layer $16\to4$ have?
+\item Why is the last decoder layer linear (no tanh)?
+\item Scores: normals $0.1,0.4$; attacks $0.3,0.5$. Compute the AUC.
+\item With threshold $0.35$ in the previous question, compute precision and recall.
+\item Why is AUC our main metric instead of accuracy?
+\item A QAE has $\mu_Q=0.03,\sigma_Q=0.02$ and an AE has $\mu_C=0.1,\sigma_C=0.05$ on normal validation data. A record has $s_Q=0.07$ and $s_C=0.1$. What is the QCF score?
+\end{enumerate}
+\end{selfcheck}
+
+\begin{answers}[Answers to Part III]
+\begin{enumerate}[label=III.\arabic*]
+\item Supervised uses labels of all classes; one-class trains only on one class (normal) and scores deviations. Ours is one-class.
+\item Fitting PCA/scaler on test data; choosing a threshold or hyper-parameter by looking at test labels; reporting the best of many test runs.
+\item To avoid leakage and to stay unsupervised: attacks must not influence what ``normal'' means.
+\item 37 numeric + 3 protocols + 26 services + 10 flags (values seen in normal training traffic).
+\item $0$ and $3$.
+\item $0.5/5=10\%$.
+\item $16\cdot4+4=68$.
+\item Standardised inputs can be outside $(-1,1)$; tanh could not reproduce them.
+\item Pairs: $(0.3>0.1)$ yes, $(0.3>0.4)$ no, $(0.5>0.1)$ yes, $(0.5>0.4)$ yes. AUC $=3/4$.
+\item Alarms: $0.4$ (N), $0.5$ (A). TP $=1$, FP $=1$, FN $=1$ (0.3). Precision $=0.5$, Recall $=0.5$.
+\item The data is imbalanced and the threshold is arbitrary; AUC measures ranking quality over all thresholds.
+\item $z_Q=(0.07-0.03)/0.02=2$, $z_C=0$, QCF $=1$.
+\end{enumerate}
+\end{answers}
+
+\clearpage
+% =====================================================================
+\part{Quantum Computing from Zero}
+% =====================================================================
+
+\begin{idea}{What you need for this Part}
+Only high-school vectors and matrices: multiplying a $2\times2$ matrix by a vector, and $\sin$/$\cos$. Everything else is built up step by step. Do every worked example on paper.
+\end{idea}
+
+\section{Bits and qubits}
+A classical \textbf{bit} is either 0 or 1. A \textbf{qubit} (quantum bit) has two basis states, written $\ket0$ and $\ket1$, but it can also be in a \textbf{superposition}
+\[ \ket\psi=\alpha\ket0+\beta\ket1, \]
+where $\alpha,\beta$ are numbers called \textbf{amplitudes} (in general complex; in our project always real) satisfying $|\alpha|^2+|\beta|^2=1$.
+
+\begin{warn}[Superposition is not ``secretly 0 or 1'']
+A qubit in superposition is \emph{not} a bit whose value we just do not know. Amplitudes can be negative and can cancel each other (\emph{interference}), which no probability distribution can do. This interference is what quantum algorithms exploit.
+\end{warn}
+
+\subsection{Dirac (bra--ket) notation}
+The symbol $\ket{\cdot}$ (``ket'') is just a column vector:
+\[ \ket0=\begin{pmatrix}1\\0\end{pmatrix},\quad \ket1=\begin{pmatrix}0\\1\end{pmatrix},\quad \alpha\ket0+\beta\ket1=\begin{pmatrix}\alpha\\\beta\end{pmatrix}. \]
+The ``bra'' $\bra\psi$ is the conjugate transpose (a row vector): $\bra\psi=(\alpha^*,\ \beta^*)$. The \textbf{inner product} $\braket\phi\psi$ is a number measuring overlap; $\braket\psi\psi=1$ for a valid state, and $\braket01=0$ (orthogonal states).
+
+Two famous single-qubit states:
+\[ \ket+=\frac{\ket0+\ket1}{\sqrt2}=\begin{pmatrix}1/\sqrt2\\1/\sqrt2\end{pmatrix},\qquad \ket-=\frac{\ket0-\ket1}{\sqrt2}. \]
+
+\section{Measurement and the Born rule}
+We cannot read amplitudes directly. Measuring a qubit gives a classical bit:
+\begin{idea}{Born rule}
+Measuring $\alpha\ket0+\beta\ket1$ gives 0 with probability $|\alpha|^2$ and 1 with probability $|\beta|^2$. After the measurement the qubit \emph{becomes} $\ket0$ or $\ket1$ (the superposition is destroyed).
+\end{idea}
+
+\begin{example}{probabilities}
+$\ket\psi=0.6\ket0+0.8\ket1$. Check: $0.36+0.64=1$. Measuring gives 0 with probability 36\% and 1 with probability 64\%. $\ket+$ gives 0 or 1 with 50\% each; so does $\ket-$: measurement alone cannot tell $\ket+$ from $\ket-$, although they are different states.
+\end{example}
+
+To estimate a probability on real hardware we must prepare the same state and measure it many times; each repetition is called a \textbf{shot}. With $S$ shots and true probability $p$, the estimate $\hat p=(\text{count})/S$ has standard error $\sqrt{p(1-p)/S}$.
+
+\begin{example}{shot noise}
+True $p=0.95$. With $S=100$ shots: standard error $\sqrt{0.95\cdot0.05/100}\approx0.022$, so we may read anything from about $0.91$ to $0.99$. With $S=10{,}000$: $\approx0.0022$. To halve the error you need four times the shots. Experiment E3 studies exactly this effect on our detector.
+\end{example}
+
+\section{The Bloch sphere}
+Any single-qubit state can be written (up to an unobservable global phase) as
+\[ \ket\psi=\cos\tfrac\theta2\ket0+e^{i\varphi}\sin\tfrac\theta2\ket1,\qquad 0\le\theta\le\pi,\ 0\le\varphi<2\pi, \]
+which is a point on a sphere: $\theta$ is the angle from the north pole, $\varphi$ the angle around the equator. North pole $=\ket0$, south pole $=\ket1$, equator points $=$ equal superpositions such as $\ket+$ ($\varphi=0$) and $\ket-$ ($\varphi=\pi$).
+
+\begin{center}
+\begin{tikzpicture}[scale=2.0,>=Stealth]
+\draw (0,0) circle (1);
+\draw[dashed] (1,0) arc (0:180:1 and 0.3);
+\draw (-1,0) arc (180:360:1 and 0.3);
+\draw[->] (0,0)--(0,1.25) node[above] {$z$};
+\draw[->] (0,0)--(1.3,0) node[right] {$x$};
+\draw[->] (0,0)--(-0.55,-0.45) node[below left] {$y$};
+\fill (0,1) circle (1pt) node[above left] {$\ket0$};
+\fill (0,-1) circle (1pt) node[below left] {$\ket1$};
+\fill (1,0) circle (1pt) node[below right] {$\ket+$};
+\draw[->,very thick,red] (0,0)--(0.71,0.71) node[above right] {$\RY(\pi/2)$ \dots\ $\theta$};
+\draw[red] (0,0.35) arc (90:45:0.35); \node[red] at (0.18,0.5) {\scriptsize$\theta$};
+\end{tikzpicture}
+\end{center}
+
+The gate $\RY(\theta)$ rotates the state by angle $\theta$ around the $y$-axis. Starting from $\ket0$ it moves the point along the great circle in the $x$--$z$ plane. Because our circuits use only $\RY$ and CNOT gates, all amplitudes stay \emph{real} (always $\varphi=0$ or $\pi$). Our simulator uses this fact to work with real numbers only, which halves the memory and work.
+
+\section{Gates are matrices}
+A quantum \textbf{gate} on one qubit is a $2\times2$ \textbf{unitary} matrix $U$ ($U^\dagger U=I$; it preserves total probability). Applying the gate means multiplying the state vector by $U$.
+
+\begin{center}\small
+\begin{tabular}{@{}lcp{7.5cm}@{}}
+\toprule
+Gate & Matrix & Effect \\
+\midrule
+$X$ (NOT) & $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ & $\ket0\leftrightarrow\ket1$, the quantum NOT. \\[8pt]
+$Z$ & $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ & Flips the sign of the $\ket1$ amplitude: $\ket+\leftrightarrow\ket-$. \\[8pt]
+$H$ (Hadamard) & $\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ & $\ket0\to\ket+$, $\ket1\to\ket-$; creates superposition. \\[8pt]
+$\RY(\theta)$ & $\begin{pmatrix}\cos\frac\theta2&-\sin\frac\theta2\\ \sin\frac\theta2&\cos\frac\theta2\end{pmatrix}$ & Rotation by $\theta$ about the $y$-axis. \textbf{Our only single-qubit gate.} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}{applying $\RY$}
+\[ \RY(\theta)\ket0=\begin{pmatrix}\cos\frac\theta2&-\sin\frac\theta2\\ \sin\frac\theta2&\cos\frac\theta2\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix}=\cos\tfrac\theta2\ket0+\sin\tfrac\theta2\ket1. \]
+\begin{itemize}
+\item $\theta=0$: $\ket0$ (no change). $P(1)=0$.
+\item $\theta=\pi/3$: $\cos(\pi/6)\ket0+\sin(\pi/6)\ket1=0.866\ket0+0.5\ket1$. $P(1)=0.25$.
+\item $\theta=\pi/2$: $\ket+$. $P(1)=0.5$.
+\item $\theta=\pi$: $\ket1$. $P(1)=1$.
+\end{itemize}
+So $P(1)=\sin^2(\theta/2)$ grows smoothly and monotonically from 0 to 1 as $\theta$ goes from 0 to $\pi$. \textbf{This is why we map features into $[0,\pi]$}: across this range, different feature values give different states, and no two values in the range give the same state. (Beyond $\pi$ the rotation would start coming back.)
+\end{example}
+
+\begin{example}{gates compose by multiplication; rotations add}
+$\RY(a)\RY(b)=\RY(a+b)$. For example, $\RY(-\pi/2)\RY(\pi/2)\ket0=\RY(0)\ket0=\ket0$. A trainable $\RY(\theta)$ placed after a data rotation $\RY(x)$ can ``undo'' it if $\theta=-x$. This tiny fact is the heart of the toy quantum autoencoder in Part V.
+\end{example}
+
+\section{Many qubits}
+\subsection{The tensor product}
+Two qubits have four basis states $\ket{00},\ket{01},\ket{10},\ket{11}$, so a two-qubit state is a vector of $2^2=4$ amplitudes. $n$ qubits need $2^n$ amplitudes: 8 qubits need 256, 30 qubits need about one billion. This exponential growth is why classical simulation becomes impossible for large $n$, and also why it is still easy for our 8 qubits.
+
+If qubit A is in $\ket a=(a_0,a_1)$ and qubit B in $\ket b=(b_0,b_1)$, and they are independent, the joint state is the \textbf{tensor (Kronecker) product}
+\[ \ket a\otimes\ket b=\begin{pmatrix}a_0b_0\\a_0b_1\\a_1b_0\\a_1b_1\end{pmatrix}. \]
+
+\begin{example}{a product state}
+$\ket0\otimes\ket+=\begin{pmatrix}1\\0\end{pmatrix}\otimes\begin{pmatrix}1/\sqrt2\\1/\sqrt2\end{pmatrix}=\begin{pmatrix}1/\sqrt2\\1/\sqrt2\\0\\0\end{pmatrix}=\frac{\ket{00}+\ket{01}}{\sqrt2}.$
+\end{example}
+
+\subsection{Qubit ordering in Qiskit (little-endian!)}
+\begin{warn}[The most common source of bugs]
+Qiskit numbers qubits $q_0,q_1,\dots,q_{n-1}$ and writes basis states and measurement bitstrings with the \textbf{highest-numbered qubit on the left}:
+\[ \ket{q_{n-1}\dots q_1q_0}. \]
+The index of a basis state in the state vector is $i=\sum_k q_k2^k$, so $q_0$ is the \emph{least significant bit} (``little-endian''). Many textbooks do the opposite (qubit 0 on the left). For two qubits in Qiskit:
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+index $i$ & label & $q_1$ & $q_0$\\
+\midrule
+0 & $\ket{00}$ & 0 & 0\\
+1 & $\ket{01}$ & 0 & 1\\
+2 & $\ket{10}$ & 1 & 0\\
+3 & $\ket{11}$ & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+So the Qiskit state vector of ``$q_0$ in $\ket a$, $q_1$ in $\ket b$'' is $\ket b\otimes\ket a$ (higher qubit first in the Kronecker product).
+\end{warn}
+
+\begin{codebox}[In the code: little-endian everywhere]
+In \code{src/qsim.py}, bit $q$ of basis index \code{idx} is \code{(idx >> q) & 1}. \code{_product_state} builds the Kronecker product starting from qubit $n-1$ (``qubit n-1 is the most significant bit''), and the tensor axis of qubit $q$ in a \code{(B,2,...,2)} array is \code{1 + (n-1-q)}. In \code{src/verify_qiskit.py}, a Qiskit bitstring \code{b} is read with \code{b[n-1-q]} to get qubit $q$. If you ever write new code that touches bitstrings, re-read this box.
+\end{codebox}
+
+\subsection{The CNOT (CX) gate}
+The \textbf{controlled-NOT} acts on two qubits: if the \emph{control} qubit is 1, flip the \emph{target}; otherwise do nothing. In Qiskit, \code{qc.cx(c, t)} has control \code{c} and target \code{t}.
+
+On basis states: $\ket{c,t}\to\ket{c,\,t\oplus c}$ ($\oplus$ = XOR). It is a \emph{permutation} of basis states, which is why our simulator applies a whole block of CNOTs as one index permutation.
+
+\begin{example}{CNOT matrix in Qiskit order}
+For \code{qc.cx(0, 1)} (control $q_0$, target $q_1$), with labels $\ket{q_1q_0}$: $\ket{00}\to\ket{00}$, $\ket{01}\to\ket{11}$, $\ket{10}\to\ket{10}$, $\ket{11}\to\ket{01}$. Indices $1\leftrightarrow3$ swap:
+\[ \mathrm{CX}_{0\to1}=\begin{pmatrix}1&0&0&0\\0&0&0&1\\0&0&1&0\\0&1&0&0\end{pmatrix}. \]
+(Textbooks with the opposite ordering show the familiar matrix that swaps the last two entries. Both are correct in their own convention.)
+\end{example}
+
+\section{Entanglement and the Bell state}
+\begin{example}{creating a Bell state}
+Start with $\ket{00}$ (vector $(1,0,0,0)$). Apply $H$ to $q_0$: state $\ket0_{q_1}\otimes\ket+_{q_0}=(\ket{00}+\ket{01})/\sqrt2$, vector $(1/\sqrt2,1/\sqrt2,0,0)$.\\
+Apply \code{cx(0, 1)}: $\ket{01}\to\ket{11}$. Result:
+\[ \ket{\Phi^+}=\frac{\ket{00}+\ket{11}}{\sqrt2},\quad\text{vector }(1/\sqrt2,0,0,1/\sqrt2). \]
+Measuring gives $00$ or $11$, each with probability $1/2$, never $01$ or $10$. The two qubits always agree, although each alone is completely random.
+\end{example}
+
+This state is \textbf{entangled}: it cannot be written as $\ket a\otimes\ket b$ for any single-qubit states (try: you would need $a_0b_0\ne0$, $a_1b_1\ne0$ but $a_0b_1=0$, impossible). Entanglement means the qubits share information that is not stored in either qubit alone. Entangling gates (CNOT) are what allow a quantum circuit to move information \emph{between} qubits. In the quantum autoencoder this is essential: CNOTs move information out of the trash qubits into the latent qubits.
+
+\section{Circuits, depth and width}
+A \textbf{quantum circuit} is a sequence of gates on a set of qubits, drawn as horizontal wires (one per qubit, time flows left to right) with boxes for gates and a dot-and-$\oplus$ for CNOT (dot on the control, $\oplus$ on the target).
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\draw (0,0) node[left] {$q_0:\ \ket0$} -- (5,0);
+\draw (0,-1) node[left] {$q_1:\ \ket0$} -- (5,-1);
+\node[draw,fill=white,minimum size=6mm] at (1,0) {$H$};
+\fill (2.5,0) circle (2.5pt); \draw (2.5,0)--(2.5,-1.2);
+\draw[fill=white] (2.5,-1) circle (5pt); \draw (2.35,-1)--(2.65,-1);
+\node[draw,fill=white,minimum size=6mm] at (4,0) {M}; \node[draw,fill=white,minimum size=6mm] at (4,-1) {M};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item \textbf{Width} = number of qubits.
+\item \textbf{Depth} = number of time steps when gates on different qubits run in parallel (the longest path). The Bell circuit above has depth 2 before measurement.
+\item \textbf{Gate count}, especially the number of two-qubit gates, matters most on hardware because they are the noisiest.
+\end{itemize}
+
+\section{Statevector simulation versus shots}
+On a classical computer we can simulate a circuit in two ways:
+\begin{description}
+\item[Statevector (exact)] keep all $2^n$ amplitudes and multiply by each gate. You get exact probabilities: no shot noise. Our training uses this.
+\item[Sampling (shots)] simulate measurement outcomes randomly, like real hardware. Probabilities are estimates with shot noise.
+\end{description}
+Real hardware \emph{only} gives shots. Experiment E3(b) mimics this by replacing the exact fidelity $F$ with $\hat F=\text{Binomial}(S,F)/S$ for $S\in\{10{,}000,1{,}000,100,50\}$.
+
+\section{Density matrices (only what we need)}
+A state vector describes a \emph{pure} state. When noise acts, we only know the state \emph{probabilistically} (``with probability 0.99 it is $\ket\psi$, with 0.01 it got scrambled''). Such a \emph{mixed} state is described by a \textbf{density matrix}
+\[ \rho=\sum_k p_k\ket{\psi_k}\bra{\psi_k}. \]
+Facts you need:
+\begin{itemize}
+\item For a pure state, $\rho=\ket\psi\bra\psi$; for $\ket\psi=(\alpha,\beta)$ real, $\rho=\begin{pmatrix}\alpha^2&\alpha\beta\\\alpha\beta&\beta^2\end{pmatrix}$.
+\item The \textbf{diagonal} of $\rho$ holds the measurement probabilities of the basis states.
+\item A gate acts as $\rho\to U\rho U^\dagger$ (for our real gates, $U\rho U^\top$).
+\item For $n$ qubits $\rho$ is $2^n\times2^n$: 8 qubits give $256\times256=65{,}536$ entries, so noisy simulation is far more expensive than statevector simulation.
+\item The completely random (maximally mixed) state is $I/2^n$: every outcome equally likely.
+\end{itemize}
+
+\section{Noise on real quantum computers}
+\subsection{NISQ}
+John Preskill (2018) coined the term \textbf{NISQ}: \emph{Noisy Intermediate-Scale Quantum}. Today's machines have tens to a few hundred qubits, but every gate has an error rate of roughly $10^{-4}$--$10^{-3}$ for single-qubit gates and around $10^{-3}$--$10^{-2}$ for two-qubit gates, and qubits lose their state after tens to hundreds of microseconds. There is not yet enough qubits for full error correction. Practical NISQ algorithms must therefore be \emph{shallow} and \emph{noise-tolerant}.
+
+\subsection{Decoherence}
+Qubits interact with their environment. \textbf{$T_1$ (relaxation)}: an excited $\ket1$ decays to $\ket0$ over time. \textbf{$T_2$ (dephasing)}: the relative phase between $\ket0$ and $\ket1$ gets randomised. Both mean that long circuits lose their quantum information. Other errors: imperfect gate calibration, crosstalk between neighbouring qubits, and \textbf{readout errors} (a 0 is reported as 1, or vice versa).
+
+\subsection{The depolarizing channel}
+The simplest noise model, used in our E3 study and in Qiskit's \code{depolarizing_error}: after a gate on $k$ qubits,
+\[ \rho\ \to\ (1-\lambda)\,\rho+\lambda\,\frac{I}{2^k}\otimes\mathrm{Tr}_{k}(\rho). \]
+In words: with probability $1-\lambda$ nothing happens; with probability $\lambda$ the $k$ qubits involved are replaced by completely random noise. Equivalently, with probability $\lambda$ a uniformly random $k$-qubit Pauli operator (from $\{I,X,Y,Z\}^{\otimes k}$, identity included) is applied. We use $\lambda=p_{\text{CX}}$ after every CNOT and $\lambda=p_{\text{CX}}/10$ after every $\RY$.
+
+\begin{example}{depolarizing one qubit}
+Start in $\ket0$: $\rho=\begin{pmatrix}1&0\\0&0\end{pmatrix}$. After depolarizing with $\lambda=0.02$:
+\[ \rho'=0.98\begin{pmatrix}1&0\\0&0\end{pmatrix}+0.02\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}=\begin{pmatrix}0.99&0\\0&0.01\end{pmatrix}. \]
+$P(0)$ dropped from 1 to 0.99 $=1-\lambda/2$.
+\end{example}
+
+\begin{example}{why gate count matters}
+Our 8-qubit circuit has 84 CNOTs. With $p_{\text{CX}}=0.01$, the chance that \emph{no} CNOT error happens at all is about $(1-0.01)^{84}\approx0.43$. So more than half of all runs suffer at least one error. Errors do not always change the result (a random Pauli can be harmless), but this rough count shows why the fidelity of normal traffic drops as noise grows, and why hardware experiments need shallow circuits. (On real hardware the count is even higher, because of the SWAPs added by transpilation, Part VII.)
+\end{example}
+
+\begin{codebox}[In the code: two noise simulators]
+\code{noisy_fidelity()} in \code{src/qsim.py} evolves the full density matrix, applying \code{_depolarize} after each gate (exact but expensive; used for verification with 4 qubits). \code{trajectory_fidelity()} instead simulates many state vectors, each with randomly inserted Pauli errors (``Monte-Carlo Pauli trajectories''); the average over trajectories is an unbiased estimate of the density-matrix result and is affordable for 8 qubits. \code{verify_qiskit.py} checks both against Qiskit Aer.
+\end{codebox}
+
+\section{Variational (hybrid quantum--classical) algorithms}
+A \textbf{parameterised quantum circuit (PQC)} contains gates with adjustable angles $\boldsymbol\theta$, e.g.\ $\RY(\theta_1)$. A \textbf{variational algorithm} uses a classical optimiser to tune $\boldsymbol\theta$:
+\begin{enumerate}
+\item Run the circuit with the current $\boldsymbol\theta$ and measure a cost $C(\boldsymbol\theta)$ (for us: $1-$ average fidelity).
+\item A classical computer computes or estimates the gradient and updates $\boldsymbol\theta$ (e.g.\ with Adam).
+\item Repeat until the cost stops improving.
+\end{enumerate}
+The quantum computer is the ``model'', the classical computer is the ``trainer''. This is exactly how a neural network is trained, with the network replaced by a circuit. Examples: VQE (chemistry), QAOA (optimisation), quantum classifiers, quantum autoencoders.
+
+\subsection{The parameter-shift rule}
+On hardware we cannot use backpropagation (we cannot look inside the quantum state). For gates of the form $e^{-i\theta P/2}$ (such as $\RY$), the \textbf{parameter-shift rule} gives the \emph{exact} derivative from two extra circuit runs:
+\[ \frac{\partial\langle C\rangle}{\partial\theta}=\frac{\langle C\rangle(\theta+\frac\pi2)-\langle C\rangle(\theta-\frac\pi2)}{2}. \]
+
+\begin{example}{checking the parameter-shift rule}
+For $\RY(\theta)\ket0$, $f(\theta)=P(0)=\cos^2(\theta/2)=\frac{1+\cos\theta}{2}$. True derivative: $f'(\theta)=-\frac{\sin\theta}{2}$.\\
+Parameter shift: $\frac{f(\theta+\pi/2)-f(\theta-\pi/2)}{2}=\frac{\cos(\theta+\pi/2)-\cos(\theta-\pi/2)}{4}=\frac{-\sin\theta-\sin\theta}{4}=-\frac{\sin\theta}{2}$. Exactly right.\\
+For our 32 parameters, one gradient on hardware costs $2\times32=64$ circuit evaluations per data point (each with many shots). That is why we train in simulation, where PyTorch autograd gives the same exact gradient cheaply.
+\end{example}
+
+\subsection{Barren plateaus}
+McClean \emph{et al.}\ (2018) showed that for deep, randomly initialised circuits on many qubits, the gradient is almost zero almost everywhere: its variance shrinks exponentially with the number of qubits. The cost landscape is a flat ``plateau'' and training stalls. Cost functions that depend on \emph{all} qubits (global costs) are more affected than local ones. Mitigations: shallow circuits, few qubits, local cost functions, careful initialisation. Our design (8 qubits, 3 layers, 32 parameters) is shallow; our loss curves (\code{results/loss_curves.json}) show the cost decreasing smoothly. We also use 3 random restarts to escape poor local minima.
+
+\begin{selfcheck}
+\begin{enumerate}[label=IV.\arabic*]
+\item Is $0.8\ket0+0.6\ket1$ a valid state? What is $P(0)$?
+\item Compute $\RY(\pi/2)\ket1$.
+\item What is $P(1)$ after $\RY(2\pi/3)\ket0$?
+\item In Qiskit, for 3 qubits, which qubit values does the basis state with index 6 correspond to?
+\item Compute $\ket1\otimes\ket0$ as a 4-vector. In Qiskit labelling, which qubit is 1?
+\item Apply \code{cx(0,1)} to $\ket{01}$ (Qiskit labels). What is the result?
+\item Why can't $(\ket{00}+\ket{11})/\sqrt2$ be written as a product of two single-qubit states?
+\item How many real numbers describe the density matrix of 8 qubits (real case)?
+\item Depolarizing with $\lambda=0.1$ on $\ket0$: what is $P(0)$ afterwards?
+\item How many circuit runs does the parameter-shift rule need for one gradient of a 32-parameter circuit?
+\item What is a barren plateau and how does our design avoid it?
+\item With 1{,}000 shots and true $P=0.9$, what is the standard error of the estimate?
+\end{enumerate}
+\end{selfcheck}
+
+\begin{answers}[Answers to Part IV]
+\begin{enumerate}[label=IV.\arabic*]
+\item Yes ($0.64+0.36=1$); $P(0)=0.64$.
+\item $\RY(\pi/2)\ket1=(-\sin\frac\pi4,\cos\frac\pi4)=(-1/\sqrt2,1/\sqrt2)=-\ket-$ (equal to $\ket-$ up to a global sign).
+\item $\sin^2(\pi/3)=0.75$.
+\item $6=110_2$: $q_2=1,q_1=1,q_0=0$.
+\item $(0,0,1,0)=\ket{10}$; the left factor is the higher qubit, so $q_1=1$, $q_0=0$.
+\item $q_0=1$ is the control, so $q_1$ flips: $\ket{11}$.
+\item A product state would need $a_0b_1=0$ and $a_1b_0=0$ but $a_0b_0\ne0$ and $a_1b_1\ne0$; impossible.
+\item $256\times256=65{,}536$.
+\item $1-\lambda/2=0.95$.
+\item $2\times32=64$ (per data point, each estimated with shots).
+\item Exponentially vanishing gradients in deep random circuits; we use few qubits, a shallow circuit (3 layers), and smooth loss curves confirm training works.
+\item $\sqrt{0.9\cdot0.1/1000}\approx0.0095$.
+\end{enumerate}
+\end{answers}
+
+\clearpage
+% =====================================================================
+\part{Quantum Machine Learning}
+% =====================================================================
+
+\section{What is quantum machine learning (QML)?}
+QML studies learning models in which part of the computation is done by a quantum circuit. The most common, NISQ-friendly form is the one we use: classical data are \emph{encoded} into qubits, a \emph{parameterised circuit} (the trainable ``model'') acts on them, a \emph{measurement} produces a number, and a classical optimiser tunes the circuit's angles. The hope is that the $2^n$-dimensional state space lets small circuits represent useful patterns with very few parameters. Whether this gives a practical advantage over classical ML on real data is an \emph{open research question}; our project is a careful, honest data point on that question for intrusion detection.
+
+\section{Data encoding: getting classical numbers into qubits}
+Before a circuit can process a connection record, the record's numbers must become a quantum state. The choice of encoding is one of the most important design decisions in QML.
+
+\subsection{Angle encoding (our choice)}
+Each feature $x_i$ becomes the rotation angle of its own qubit: apply $\RY(x_i)$ to qubit $i$, starting from $\ket0$:
+\[ \ket{\mathbf{x}}=\bigotimes_{i}\left(\cos\tfrac{x_i}{2}\ket0+\sin\tfrac{x_i}{2}\ket1\right). \]
+\begin{itemize}
+\item \textbf{Pros:} trivial circuit (one gate per feature, depth 1), easy on hardware, each feature visibly controls one qubit.
+\item \textbf{Cons:} needs one qubit per feature (hence PCA to 8); the encoded state is a product state (no entanglement until the ansatz adds it).
+\item Features must lie in $[0,\pi]$ so that the map is one-to-one (Part IV), which is why \code{make_split} produces angles in $[0,\pi]$.
+\end{itemize}
+
+\begin{example}{encoding one 2-feature record}
+Angles $x_0=\pi/2$, $x_1=\pi/3$. Qubit 0: $(0.707,0.707)$. Qubit 1: $(0.866,0.5)$. Qiskit vector $\ket{q_1}\otimes\ket{q_0}$:
+\[ (0.866\cdot0.707,\ 0.866\cdot0.707,\ 0.5\cdot0.707,\ 0.5\cdot0.707)=(0.612,0.612,0.354,0.354), \]
+for $\ket{00},\ket{01},\ket{10},\ket{11}$. Probabilities $0.375,0.375,0.125,0.125$, which sum to 1.
+\end{example}
+
+\subsection{Amplitude encoding}
+Put a normalised vector of $2^n$ numbers directly into the $2^n$ amplitudes. 8 qubits could hold 256 features, so all 76 features fit into 7 qubits. But preparing an arbitrary state needs a deep circuit (roughly $2^n$ gates), which is impractical on NISQ hardware, and the normalisation throws away the vector's length (which can be exactly the anomalous part!).
+
+\subsection{Feature maps with entanglement, and data re-uploading}
+Havl\'i\v{c}ek \emph{et al.}\ (2019) proposed feature maps such as Qiskit's \code{ZZFeatureMap}: Hadamards, then $R_Z(x_i)$ rotations and entangling terms depending on products like $(\pi-x_i)(\pi-x_j)$, repeated several times. They create states that are believed to be hard to simulate classically, used in quantum kernel methods. \textbf{Data re-uploading} (P\'erez-Salinas \emph{et al.}, 2020) encodes the data several times, interleaved with trainable layers, increasing expressivity. Both are possible extensions of our project (Part VIII), but would need changes to the fast simulator, which currently assumes the feature map is exactly one $\RY(x_i)$ on each qubit $i$.
+
+\section{The ansatz: a trainable circuit}
+The \textbf{ansatz} (German for ``approach'' or ``template'') is the fixed \emph{shape} of the trainable circuit; only its angles are learned. We use a \textbf{RealAmplitudes-style} ansatz, the standard ``hardware-efficient'' template in Qiskit:
+\begin{enumerate}
+\item an $\RY(\theta)$ on every qubit;
+\item then, $L$ times (``reps''): CNOTs on \emph{every} pair $(i,j)$ with $i<j$ (``full'' entanglement), followed by another $\RY(\theta)$ on every qubit.
+\end{enumerate}
+\begin{itemize}
+\item Parameters: $n(L+1)$. For $n=8$, $L=3$: $8\times4=32$.
+\item CNOTs: $L\cdot\binom n2=3\times28=84$.
+\item Only $\RY$ and CNOT appear, so all amplitudes stay real (hence the name RealAmplitudes).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[x=0.62cm,y=0.62cm]
+\foreach \i in {0,...,3} \draw (0,-\i)--(21,-\i);
+\foreach \i in {0,...,3} \node[left] at (0,-\i) {$q_\i$};
+\foreach \i in {0,...,3} \node[draw,fill=blue!10,minimum width=8mm,minimum height=4mm,inner sep=1pt,font=\scriptsize] at (1.3,-\i) {$R_Y(x_\i)$};
+\draw[dashed,gray] (2.6,0.5)--(2.6,-3.5);
+\foreach \i in {0,...,3} \node[draw,fill=violet!12,minimum width=8mm,minimum height=4mm,inner sep=1pt,font=\scriptsize] at (3.9,-\i) {$R_Y(\theta)$};
+% CX pairs: (0,1),(0,2),(0,3),(1,2),(1,3),(2,3)
+\foreach \c/\t/\x in {0/1/5.6,0/2/6.6,0/3/7.6,1/2/8.6,1/3/9.6,2/3/10.6} {
+  \fill (\x,-\c) circle (2.5pt); \draw (\x,-\c)--(\x,-\t-0.25);
+  \draw[fill=white] (\x,-\t) circle (5pt); \draw (\x-0.25,-\t)--(\x+0.25,-\t); }
+\foreach \i in {0,...,3} \node[draw,fill=violet!12,minimum width=8mm,minimum height=4mm,inner sep=1pt,font=\scriptsize] at (12.2,-\i) {$R_Y(\theta)$};
+\node[font=\small,fill=white,inner sep=2pt] at (15.4,-1.5) {$\cdots$ repeat $L$ times $\cdots$};
+\foreach \i in {2,3} \node[draw,fill=red!12,minimum size=4mm,inner sep=1pt,font=\scriptsize] at (19.8,-\i) {M};
+\draw[decorate,decoration={brace,amplitude=4pt}] (4.9,0.6)--(12.9,0.6) node[midway,above=4pt,font=\scriptsize] {one ``rep'': CX on all pairs, then $R_Y$ layer};
+\node[font=\scriptsize,align=center] at (1.3,1) {feature map};
+\node[font=\scriptsize,align=left,right] at (20.4,-2.5) {trash};
+\end{tikzpicture}
+\end{center}
+(The diagram shows $n=4$ qubits with 2 trash qubits for readability; our main model has $n=8$ with 4 trash qubits and 28 CNOTs per rep.)
+
+\section{The quantum autoencoder (QAE)}
+\subsection{Romero's original idea}
+Romero, Olson and Aspuru-Guzik (2017) proposed the QAE to compress \emph{quantum} data. Given an $n$-qubit state, a unitary encoder $U(\boldsymbol\theta)$ is trained so that $t$ of the qubits (the \textbf{trash} qubits) end up in a fixed reference state $\ket{0}^{\otimes t}$, independent of the input. Then the information of the input must sit entirely in the other $n-t$ \textbf{latent} qubits. To decompress, take the latent qubits, add fresh $\ket0$ trash qubits, and apply $U^\dagger$. Because $U$ is unitary (reversible), the reconstruction is perfect exactly when the trash qubits were perfectly $\ket{0\dots0}$.
+
+\begin{idea}{The key equivalence}
+For a pure input state, the fidelity of the decompressed state with the input equals the probability that the trash qubits are $\ket{0\dots0}$ after the encoder. So we never need to build the decoder: \textbf{measuring the trash qubits tells us how well the state compresses}. This is the quantum analogue of the reconstruction error of a classical autoencoder.
+\end{idea}
+
+\subsection{Step by step: our QAE for one connection record}
+\begin{enumerate}
+\item \textbf{Prepare:} 8 PCA features $\to$ 8 angles $x_0,\dots,x_7\in[0,\pi]$ (Part III).
+\item \textbf{Encode:} apply $\RY(x_i)$ to qubit $i$.
+\item \textbf{Compress:} apply the trained encoder $U(\boldsymbol\theta)$ (32 angles, 84 CNOTs).
+\item \textbf{Look at the trash:} qubits 4, 5, 6, 7 are trash; qubits 0--3 are latent.
+\item \textbf{Fidelity:} $F(\mathbf{x})=P(q_4q_5q_6q_7=0000)=\sum_{\text{basis states with trash bits }0}|\psi_i|^2$.
+\item \textbf{Score:} $s_Q(\mathbf{x})=1-F(\mathbf{x})$.
+\end{enumerate}
+\textbf{Training} uses normal records only, minimising the cost
+\[ C(\boldsymbol\theta)=1-\frac1B\sum_{b=1}^B F(\mathbf{x}_b;\boldsymbol\theta), \]
+i.e.\ making the trash qubits as close to $\ket{0000}$ as possible on average.
+
+\subsection{Why the trash fidelity is an anomaly score}
+\begin{analogy}[Analogy: packing a suitcase]
+You are given a big suitcase (8 qubits) and told to pack everything into the left half (4 latent qubits), leaving the right half empty (trash $=\ket{0000}$). You practise with clothes for a normal trip until you can fold them perfectly into the left half. Now someone hands you a set of golf clubs (an attack). Your folding technique does not work for them; something sticks out into the right half. Looking at whether the right half is empty tells you whether the luggage was ``normal''.
+\end{analogy}
+More precisely: $U$ is unitary, so it cannot destroy information, only move it. Training finds a $U$ that moves the information of the \emph{normal} data (which, being structured, occupies only a small part of the 256-dimensional space) into the latent qubits. Records off the normal structure have components that $U$ does not map to the latent subspace; those components show up as non-zero trash amplitudes, lowering $F$.
+
+\subsection{A 2-qubit toy QAE, worked completely}
+Qubit $q_0$ is latent, $q_1$ is trash. Each record has two angles $(x_0,x_1)$.
+
+\begin{example}{Toy A: learning to ``undo'' a constant feature}
+\textbf{Normal data:} $x_0$ varies freely, but $x_1=\pi/2$ always (think of a feature that is constant in normal traffic).\\
+\textbf{Encoder:} a single trainable $\RY(\theta)$ on the trash qubit.\\
+After encoding and the encoder, the trash qubit is $\RY(\theta)\RY(x_1)\ket0=\RY(\theta+x_1)\ket0$, so
+\[ F=\cos^2\!\frac{\theta+x_1}{2},\qquad C(\theta)=1-\cos^2\!\frac{\theta+\pi/2}{2}=\frac{1+\sin\theta}{2},\qquad C'(\theta)=\frac{\cos\theta}{2}. \]
+\textbf{Training} with gradient descent, learning rate $\eta=1$, start $\theta=0$:
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+step & $\theta$ & $C(\theta)$ & $C'(\theta)$ \\
+\midrule
+0 & $0.000$ & $0.500$ & $0.500$ \\
+1 & $-0.500$ & $0.260$ & $0.439$ \\
+2 & $-0.939$ & $0.096$ & $0.295$ \\
+3 & $-1.234$ & $0.028$ & $0.165$ \\
+$\infty$ & $-\pi/2\approx-1.571$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Scoring} with the trained $\theta=-\pi/2$:
+\begin{itemize}
+\item Normal record, $x_1=\pi/2$: $F=\cos^2 0=1$, score $0$.
+\item Slightly unusual, $x_1=\pi/2+0.2$: $F=\cos^2(0.1)=0.990$, score $0.010$.
+\item Clear anomaly, $x_1=\pi$: $F=\cos^2(\pi/4)=0.5$, score $0.5$.
+\item Clear anomaly, $x_1=0$: $F=\cos^2(-\pi/4)=0.5$, score $0.5$.
+\end{itemize}
+The latent qubit was never touched: whatever $x_0$ is, it is kept. The score depends only on how far $x_1$ is from its normal value. That is the whole QAE idea in one qubit.
+\end{example}
+
+\begin{example}{Toy B: using a CNOT to remove redundancy}
+\textbf{Normal data:} two redundant binary features that always agree: $(x_0,x_1)=(0,0)$ or $(\pi,\pi)$, i.e.\ states $\ket{00}$ and $\ket{11}$ (think ``logged in'' and ``same service'' always both 0 or both 1).\\
+\textbf{Encoder:} \code{cx(0, 1)} (control latent $q_0$, target trash $q_1$). It computes the XOR of the two features into the trash qubit.
+\begin{itemize}
+\item Normal $\ket{00}\to\ket{00}$: trash $=0$, $F=1$, score 0.
+\item Normal $\ket{11}\to\ket{01}$ (label $\ket{q_1q_0}$, so $q_1=0$): $F=1$, score 0.
+\item Anomaly $(x_0,x_1)=(\pi,0)$, state $\ket{01}$ ($q_0=1$) $\to\ket{11}$: trash $=1$, $F=0$, score 1.
+\item Anomaly $(0,\pi)$, state $\ket{10}\to\ket{10}$: trash $=1$, $F=0$, score 1.
+\item In-between record $(\pi/2,\pi/2)$: state $\ket+\ket+$, unchanged by CNOT, so $F=P(q_1=0)=0.5$, score 0.5.
+\end{itemize}
+The CNOT moved the ``shared'' information into the latent qubit and left the trash qubit holding only the \emph{disagreement}, which is zero for normal data. Real data are continuous and more complex, so we need more qubits, more CNOTs and trainable rotations; but the principle is the same.
+\end{example}
+
+\subsection{Measuring fidelity: direct measurement and the SWAP test}
+\textbf{Direct measurement (what we do):} measure only the trash qubits, repeat for $S$ shots, and estimate $F\approx(\#\text{shots with }0000)/S$. In simulation we read the exact value from the state vector.
+
+\textbf{SWAP test:} a general circuit that measures the overlap of two states $\ket a$ and $\ket b$. Use one extra ``ancilla'' qubit: $H$ on the ancilla, a controlled-SWAP of the two registers controlled by the ancilla, $H$ again, measure the ancilla. Then
+\[ P(\text{ancilla}=0)=\frac{1+|\braket ab|^2}{2}\quad\Rightarrow\quad|\braket ab|^2=2P(0)-1. \]
+With $\ket b=\ket{0000}$ this gives the trash fidelity. The SWAP test is needed when the reference state is not a simple basis state, or when comparing two unknown states (Hdaib \emph{et al.}\ use it to compare compressed states). For our reference $\ket{0000}$ the direct measurement is simpler, needs no ancilla and no controlled-SWAPs, and gives the same number.
+
+\begin{center}
+\begin{tikzpicture}[x=0.8cm,y=0.7cm]
+\draw (0,0) node[left] {ancilla $\ket0$} -- (6,0);
+\draw (0,-1) node[left] {$\ket a$} -- (6,-1);
+\draw (0,-2) node[left] {$\ket b$} -- (6,-2);
+\node[draw,fill=white,minimum size=5mm] at (1,0) {$H$};
+\fill (3,0) circle (2.5pt); \draw (3,0)--(3,-2);
+\node at (3,-1) {$\times$}; \node at (3,-2) {$\times$};
+\node[draw,fill=white,minimum size=5mm] at (4.5,0) {$H$};
+\node[draw,fill=red!10,minimum size=5mm] at (5.6,0) {M};
+\end{tikzpicture}
+\end{center}
+
+\section{Related work and how our project differs}
+\begin{center}\small
+\begin{tabular}{@{}p{2.5cm}p{6.3cm}p{6.0cm}@{}}
+\toprule
+Work & What they did & Relation to us \\
+\midrule
+Romero \emph{et al.}\ 2017 & Introduced the QAE for compressing quantum states; trash-qubit fidelity as training objective. & Our model is a QAE; we use trash fidelity as the anomaly score. \\
+Kottmann \emph{et al.}\ 2021 & Variational quantum anomaly detection: trained on one phase of a quantum system, used the trash cost to find other phases; ran on IBM hardware. & Same ``trash cost as anomaly score'' idea, but on quantum physics data, not network traffic. \\
+Sakhnenko \emph{et al.}\ 2022 & Hybrid classical--quantum autoencoder: a PQC in the bottleneck of a classical AE, for industrial anomaly detection. & Hybrid in a different way: we keep the models separate and fuse their scores. \\
+Ngairangbam \emph{et al.}\ 2022 & QAE for anomaly detection in high-energy physics; comparable to classical AEs and needed fewer training samples. & Supports trying QAEs as compact detectors; different domain. \\
+Hdaib \emph{et al.}\ 2024 & QAE compression of network traffic, then quantum OC-SVM / random forest / $k$-NN with SWAP-test fidelity; IoT datasets; noted cost grows with qubits. & Closest to us (network security). We add same-feature baselines, multi-seed reporting, KDDTest-21, noise and shot studies, and label-free fusion. \\
+Bhosale \emph{et al.}\ 2025 & VAE latent vector passed through a PQC for cyber-physical-system anomaly detection. & Another hybrid; single runs, no noise study. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{idea}{What is different about our work}
+\begin{enumerate}
+\item \textbf{Label-free quantum--classical score fusion (QCF)}, using only normal validation statistics.
+\item \textbf{Strictly fair comparison}: every detector sees the same 8 PCA features, the same 5{,}000 training records and the same threshold rule; plus a same-size classical model (Tiny AE, 76 parameters vs 32).
+\item \textbf{Variance and hard data}: 5 seeds, mean $\pm$ std, on KDDTest+ \emph{and} KDDTest-21.
+\item \textbf{NISQ study}: qubits $\times$ depth ablation, depolarizing gate noise and finite shots.
+\item \textbf{Verified simulation}: our fast simulator is checked against Qiskit and Qiskit Aer to $\sim10^{-15}$.
+\end{enumerate}
+\end{idea}
+
+\begin{selfcheck}
+\begin{enumerate}[label=V.\arabic*]
+\item Why must angle-encoded features lie in $[0,\pi]$?
+\item How many features can amplitude encoding store in 8 qubits, and why do we not use it?
+\item For a RealAmplitudes ansatz with $n=6$, $L=2$, full entanglement: how many parameters and CNOTs?
+\item Why do we not need to build the QAE decoder?
+\item In Toy A, what would the trained $\theta$ be if normal records had $x_1=\pi/3$?
+\item In Toy A (trained for $x_1=\pi/2$), what is the score of a record with $x_1=\pi/2-0.4$?
+\item In Toy B, what does the trash qubit store after the CNOT?
+\item In a SWAP test, the ancilla reads 0 with probability 0.8. What is $|\braket ab|^2$?
+\item Which related paper is closest to ours, and name two things we add.
+\end{enumerate}
+\end{selfcheck}
+
+\begin{answers}[Answers to Part V]
+\begin{enumerate}[label=V.\arabic*]
+\item $P(1)=\sin^2(x/2)$ is one-to-one only on $[0,\pi]$; beyond, different values give the same state.
+\item $2^8=256$; state preparation needs a deep circuit and normalisation loses the vector length.
+\item $6\times3=18$ parameters; $2\times\binom62=30$ CNOTs.
+\item For pure states, reconstruction fidelity equals the probability of the trash qubits being $\ket{0\dots0}$.
+\item $\theta=-\pi/3$.
+\item $F=\cos^2(-0.2)\approx0.961$, score $\approx0.039$.
+\item The XOR (disagreement) of the two features, 0 for normal data.
+\item $2\cdot0.8-1=0.6$.
+\item Hdaib \emph{et al.}\ 2024; we add e.g.\ label-free fusion, same-feature multi-seed baselines, KDDTest-21, and noise/shot studies.
+\end{enumerate}
+\end{answers}
+
+\clearpage
+% =====================================================================
+\part{Our Project in Full}
+% =====================================================================
+
+\section{The problem, the gaps and our contributions}
+\subsection{Problem statement}
+\emph{Can a small, NISQ-sized quantum autoencoder, trained only on normal traffic, detect network intrusions; how does it compare \emph{fairly} with classical detectors; can its score be usefully combined with classical scores; and does it survive realistic quantum noise?}
+
+\subsection{Research gaps we found in the literature}
+\begin{enumerate}
+\item \textbf{Unfair comparisons.} Quantum models are often compared with classical models that use different features, preprocessing or thresholds, so it is unclear where a difference comes from.
+\item \textbf{Single runs on one test set.} Results without variance over random seeds, and without a hard test set, can be luck.
+\item \textbf{Noise ignored.} Gate noise and finite shots, the two main error sources on real hardware, are rarely measured.
+\item \textbf{Quantum vs classical, never quantum + classical.} Most works ask ``which is better?'' rather than ``can they help each other?''.
+\end{enumerate}
+
+\subsection{Our contributions (what is novel)}
+\begin{enumerate}
+\item A \textbf{parameter-efficient QAE detector} for classical traffic: PCA $\to$ angle encoding on 8 qubits $\to$ 32-parameter circuit $\to$ trash fidelity score.
+\item \textbf{QCF}: a label-free quantum--classical score fusion using z-scores from normal validation data, and the lightweight \textbf{QCF-Lite} variant (QAE + 76-parameter Tiny AE).
+\item A \textbf{controlled benchmark}: identical features, samples and thresholds for all detectors, 5 seeds, two test sets, six metrics, per-family detection rates, fusion with every classical partner.
+\item A \textbf{NISQ feasibility study}: qubits/depth ablation, depolarizing gate noise, shot noise; and a path to real IBM hardware (Part VII).
+\item A \textbf{verified, reproducible implementation}: circuits defined in Qiskit, a fast batched simulator verified against Qiskit and Qiskit Aer, one command to reproduce everything.
+\end{enumerate}
+
+\subsection{What we do \emph{not} claim}
+\begin{warn}[Be honest -- examiners and reviewers will test this]
+\begin{itemize}
+\item We do \textbf{not} claim quantum advantage. Everything runs on a classical simulator, which by definition can compute it; 8 qubits are trivially simulable.
+\item We do \textbf{not} claim the QAE alone beats a strong classical autoencoder. Check the result files to see exactly where it is weaker and where it helps.
+\item We do \textbf{not} claim results on modern traffic: NSL-KDD is from 1998 (Part II).
+\item The interesting claims are about \emph{parameter efficiency}, \emph{complementarity} (fusion), \emph{fair methodology} and \emph{noise behaviour}.
+\end{itemize}
+\end{warn}
+
+\section{The full pipeline}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 6mm, box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=9mm,inner sep=3pt,text width=30mm}, >=Stealth]
+\node[box] (a) {\textbf{load\_raw}\\3 text files, 43 columns};
+\node[box,below=of a] (b) {drop \code{num_outbound_cmds}; add \code{y}, \code{category}};
+\node[box,below=of b] (c) {\textbf{Preprocessor} (fit on 67{,}343 normal)\\log1p + one-hot + scale + clip $\Rightarrow$ 76};
+\node[box,below=of c] (d) {\textbf{make\_split(seed)}\\5{,}000 train / 5{,}000 val};
+\node[box,below=of d] (e) {PCA($k$=8) fit on train; re-standardise};
+\node[box,right=12mm of e,yshift=12mm,fill=blue!6] (f) {angles in $[0,\pi]$\\(1st--99th pct)};
+\node[box,right=of f,fill=blue!6] (g) {\textbf{QAE}\\$s_Q=1-F$};
+\node[box,right=12mm of e,yshift=-12mm,fill=orange!8] (h) {PCA features};
+\node[box,right=of h,fill=orange!8] (i) {Classical AE, Tiny AE, OC-SVM, IForest};
+\node[box,below=12mm of i,fill=green!8] (j) {\textbf{fuse\_scores}\\QCF, QCF-Lite};
+\node[box,left=of j] (k) {threshold = 95th pct of normal val; metrics};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+\draw[->] (e.east)--++(4mm,0)|-(f.west); \draw[->] (e.east)--++(4mm,0)|-(h.west);
+\draw[->] (f)--(g); \draw[->] (h)--(i);
+\draw[->] (g.east)--++(4mm,0)|-(j.east); \draw[->] (i)--(j); \draw[->] (j)--(k);
+\end{tikzpicture}
+\end{center}
+
+\section{Folder structure}
+\begin{lstlisting}
+UROP/
+|-- README.md                 short overview + how to run
+|-- requirements.txt          Python packages (numpy, pandas, scikit-learn,
+|                             matplotlib, torch, qiskit, qiskit-aer, pylatexenc)
+|-- _explore.py               early scratch script (quick AUCs for k=4,6,8); not used
+|-- data/                     KDDTrain+.txt, KDDTest+.txt, KDDTest-21.txt
+|-- src/
+|   |-- data.py               loading, preprocessing, PCA, angle mapping
+|   |-- qsim.py               Qiskit circuit + fast verified PyTorch simulator (+ noise)
+|   |-- models.py             QAE, AEs, OC-SVM, IForest, QCF fusion
+|   |-- experiments.py        experiments E1-E4 -> results/*.csv
+|   |-- e5_fusion_partners.py fusion of QAE with every classical partner
+|   |-- figures.py            all figures + LaTeX tables + numbers.tex
+|   |-- verify_qiskit.py      simulator == Qiskit / Qiskit Aer check
+|   |-- run_all.py            one command: verify -> experiments -> figures
+|   `-- run_on_ibm_hardware.py  run the trained QAE on a (fake or real) IBM device
+|-- results/                  CSV/JSON/NPZ results, figures/, hardware/, numbers.tex
+|-- paper/                    IEEE Access-style paper: paper.tex, sections/, references.bib
+|-- report/                   UROP final report
+|-- docs/                     Project_Guide, Handbook (this file), IBM_Hardware_Guide.md,
+|                             Presentation_Script, Slides
+`-- status_report/            earlier status report (PDF)
+\end{lstlisting}
+
+\section{Installing and running}
+\subsection{One-time installation (Windows PowerShell)}
+\begin{enumerate}
+\item Install Python 3.10 or newer from python.org (tick ``Add Python to PATH'').
+\item Open PowerShell in the project folder and (recommended) create a virtual environment:
+\begin{lstlisting}
+cd C:\Users\akash\Downloads\UROP
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+\end{lstlisting}
+If activation is blocked by PowerShell's execution policy, you can skip the virtual environment and install into your normal Python, or ask the machine's owner about the execution-policy setting.
+\item Check the installation:
+\begin{lstlisting}
+python -c "import qiskit, qiskit_aer, torch, sklearn; print(qiskit.__version__, torch.__version__)"
+\end{lstlisting}
+\item For hardware runs only: \code{pip install qiskit-ibm-runtime} (Part VII).
+\end{enumerate}
+
+\subsection{Running everything}
+\begin{lstlisting}
+python src/run_all.py             # verify + E1-E4 + figures (about 45-60 min on a laptop CPU)
+python src/run_all.py --quick     # only verification + figures from existing results
+python src/e5_fusion_partners.py  # fusion-partner study (not part of run_all; run it separately)
+python src/figures.py             # redraw figures/tables after e5 so fig_partners appears
+python src/experiments.py ablation  # run only E2
+python src/verify_qiskit.py       # only the simulator verification
+\end{lstlisting}
+\begin{warn}[Run times and running processes]
+E1 trains 8 detectors $\times$ 5 seeds; in our log each seed took about 2--3 minutes. E2 trains 18 QAEs. E3's gate-noise part is the slowest piece per record. \code{e5_fusion_partners.py} re-trains all detectors for 5 seeds, so it costs about as much as E1 again. Do not start two experiment scripts at the same time: they write to the same files in \code{results/}. Before re-running, copy the \code{results} folder somewhere safe if you want to keep the old numbers.
+\end{warn}
+
+\section{File-by-file walkthrough}
+\subsection{\texttt{src/data.py} -- data loading and preprocessing}
+\begin{description}
+\item[\code{ROOT}, \code{DATA_DIR}] absolute paths computed from the file location, so scripts work from any working directory.
+\item[\code{COLUMNS}] the 43 column names (41 features + \code{label} + \code{difficulty}).
+\item[\code{CATEGORICAL}] \code{["protocol_type", "service", "flag"]}.
+\item[\code{ATTACK_CATEGORY}] dictionary attack name $\to$ DoS / Probe / R2L / U2R, including test-only attacks (Part I).
+\item[\code{load_raw(name)}] reads one file with \code{pandas.read_csv(header=None, names=COLUMNS)}, drops \code{num_outbound_cmds}, adds \code{y} (0/1) and \code{category}. Returns a DataFrame.
+\item[\code{Preprocessor}] the feature pipeline, fitted on normal traffic.
+  \begin{itemize}
+  \item \code{fit(df_normal)}: decides the numeric columns (everything except categorical and label-type columns: 37), fits a \code{OneHotEncoder(handle_unknown="ignore")} on the 3 categorical columns, builds the raw matrix and fits a \code{StandardScaler}.
+  \item \code{_raw_matrix(df)}: \code{log1p} of numeric columns (negatives clipped to 0) next to the one-hot columns.
+  \item \code{transform(df)}: scale and clip to $[-10,10]$. Output: \code{(N, 76)} array.
+  \item \code{n_features}: 76.
+  \end{itemize}
+\item[\code{load_dataset()}] loads the three files, fits the \code{Preprocessor} on \emph{all} 67{,}343 normal records of KDDTrain+, and returns a dictionary:
+  \code{pre}, \code{X_normal_pool} (67{,}343$\times$76), \code{X_test}, \code{y_test}, \code{cat_test}, \code{X_test21}, \code{y_test21}, \code{cat_test21}, \code{n_train_total}, \code{n_train_normal}.
+\item[\code{make_split(ds, k, seed, n_train=5000, n_val=5000)}] with a seeded \code{numpy} generator, permutes the normal pool and takes disjoint train and validation indices; fits \code{PCA(k)} on the train part; transforms all four sets; re-standardises PCA outputs with train mean/std; computes the 1st/99th percentile angle mapping. Returns \code{{"pca": P, "angles": A, "full_train", "full_val", "explained_var"}}, where \code{P} and \code{A} are dictionaries with keys \code{"train"}, \code{"val"}, \code{"test"}, \code{"test21"}.
+\end{description}
+
+\begin{warn}[A subtle point worth knowing]
+The scaler (and the one-hot vocabulary) is fitted on the whole normal part of KDDTrain+, i.e.\ the pool from which both training and validation records are drawn; PCA and the angle mapping are fitted on the 5{,}000 training records only. No test data and no attack data are ever used for fitting, so there is no test leakage. If a reviewer asks, describe it exactly like this (and make sure the paper's wording matches).
+\end{warn}
+
+\subsection{\texttt{src/qsim.py} -- the quantum part}
+\paragraph{\code{build_qae_circuit(n_qubits, reps)}} Builds a Qiskit \code{QuantumCircuit} with two \code{ParameterVector}s: \code{x} (inputs, one per qubit) and \code{theta} (weights, $n(\text{reps}+1)$). Order of gates: $\RY(x_i)$ on each qubit, a barrier, an $\RY(\theta)$ layer, then \code{reps} times [CX on every pair $i<j$, then an $\RY(\theta)$ layer]. Returns \code{(qc, list(x), list(theta))}. This is the \emph{single source of truth} for the circuit: the simulator, the verification and the hardware script all read it.
+
+\paragraph{Why a custom simulator?}
+Training needs the fidelity and its gradient for thousands of records, every step, for 12 epochs and 3 restarts, for many seeds and ablation settings. Qiskit's standard tools bind parameters and simulate one circuit at a time; in our early tests a single small training batch took several minutes, which would have made the experiments take days. Our simulator processes a whole batch at once as a tensor of shape \code{(B, 256)} in PyTorch, and PyTorch's autograd gives exact gradients. Crucially, it does \emph{not} define its own circuit: it reads the gate list of the Qiskit circuit.
+
+\paragraph{\code{QiskitCircuitSimulator(qc, input_params, weight_params, n_trash)}}
+\begin{itemize}
+\item The constructor walks \code{qc.data} and converts each instruction into a tuple: \code{("ry_x", qubit, input index)}, \code{("ry_w", qubit, weight index)} or \code{("cx", control, target)}; barriers are skipped; any other gate raises an error (so you cannot silently simulate a circuit it does not understand).
+\item Precomputes, for every qubit, the index pairs of basis states differing only in that qubit (\code{_pairs}); the boolean \code{zero_trash_mask} of basis states whose trash bits are all 0; and gate counts \code{n_cx}, \code{n_ry}.
+\item \code{_build_blocks()} groups the trainable part into alternating blocks: an $\RY$ layer (dictionary qubit $\to$ weight index) and a CX block, where all CNOTs in a row are composed into \emph{one} permutation of the 256 basis indices.
+\end{itemize}
+Main methods:
+\begin{description}
+\item[\code{fidelity_fast(X, w)}] \textbf{used for training and scoring}. Builds the encoded product state directly (\code{_product_state}), then for each block either permutes the amplitudes (CX block) or reshapes the state to \code{(B,2,...,2)} and applies each $2\times2$ $\RY$ matrix to its qubit's axis. Returns $F$ per record (sum of squared amplitudes in \code{zero_trash_mask}). Differentiable.
+\item[\code{statevector(X, w)}, \code{fidelity(X, w)}] the slow, simple, gate-by-gate reference (one $\RY$ or CX at a time). Used in verification to make sure the fast path is right.
+\item[\code{unitary(w)}] the full $256\times256$ encoder matrix (for analysis).
+\item[\code{noisy_fidelity(X, w, p1, p2)}] exact density-matrix simulation with a depolarizing channel after each gate (\code{_gate_rho}, \code{_twirl}, \code{_depolarize}). Memory-hungry; used for 4-qubit verification.
+\item[\code{trajectory_fidelity(X, w, p1, p2, n_traj, seed)}] Monte-Carlo Pauli trajectories: for each trajectory, after each gate, with probability $\lambda$ apply a random Pauli to each involved qubit. Averages $F$ over trajectories. Used for the 8-qubit noise study.
+\end{description}
+
+\begin{codebox}[How the $\RY$ on one axis works]
+For qubit $q$, the state tensor axis is \code{1 + (n-1-q)} (little-endian). The code moves that axis to the end, multiplies by $M^\top$ where $M=\begin{pmatrix}c&-s\\s&c\end{pmatrix}$, $c=\cos(\theta/2)$, $s=\sin(\theta/2)$, and moves it back. That is exactly ``apply the $2\times2$ matrix to that qubit, for every other qubit's value and every record at once''.
+\end{codebox}
+
+\subsection{\texttt{src/verify\_qiskit.py} -- proving the simulator is right}
+\begin{enumerate}
+\item For $(n,\text{reps})\in\{(4,3),(6,2),(8,2)\}$ it builds the circuit, draws 5 random inputs in $[0,\pi]$ and random weights in $[-\pi,\pi]$, and computes the trash fidelity three ways: our gate-by-gate \code{fidelity}, our \code{fidelity_fast}, and Qiskit's exact \code{Statevector(...).probabilities_dict()}.
+\item For $n=4$ it also builds a Qiskit Aer \code{NoiseModel} with \code{depolarizing_error(0.002, 1)} on \code{ry} and \code{depolarizing_error(0.02, 2)} on \code{cx}, runs \code{AerSimulator(method="density_matrix")}, and compares with our \code{noisy_fidelity} (exact) and \code{trajectory_fidelity} with 4{,}000 trajectories (statistical).
+\item It writes \code{results/verification.json} and the 4-qubit circuit drawing \code{results/qae_circuit.png}, and prints \textbf{VERIFICATION PASSED} if every exact difference is below $10^{-9}$ and the trajectory error is below $0.02$.
+\end{enumerate}
+\begin{codebox}[Reading verification.json]
+Keys ending in \code{_max_abs_diff} are the largest absolute difference between our simulator and Qiskit over the 5 test inputs. Values around $10^{-17}$--$10^{-15}$ are floating-point rounding: the results are identical. \code{example_fidelities_ours} and \code{example_fidelities_qiskit_aer} show the noisy values side by side. \code{n4_reps3_gates} lists gate counts and circuit depth for the 4-qubit circuit. If the file lacks the \code{fastpath_*} keys, it was produced by an older version: re-run \code{python src/verify_qiskit.py}.
+\end{codebox}
+
+\subsection{\texttt{src/models.py} -- all detectors}
+\begin{description}
+\item[\code{QuantumAutoencoder(...)}] Arguments and defaults: \code{n_qubits=4}, \code{n_trash=2}, \code{reps=3}, \code{epochs=12}, \code{batch=500}, \code{lr=0.05}, \code{seed=0}, \code{restarts=3} (the defaults for qubits/trash are overridden by \code{MAIN} to 8/4.) Builds the Qiskit circuit and the simulator.
+  \begin{itemize}
+  \item \code{fit(A)}: for each restart $r$, calls \code{_fit_once(A, seed=seed*1000+r)} and keeps the weights with the lowest final-epoch training cost (label-free selection). Stores \code{self.w}, \code{self.loss_curve}, \code{self.train_time}.
+  \item \code{_fit_once}: weights uniform in $[-\pi,\pi]$; Adam; each epoch shuffles and loops over batches; loss \code{1 - fidelity_fast(xb, w).mean()}; records the epoch-average cost.
+  \item \code{score(A)}: $1-F$. \code{noisy_score(A, p1, p2, n_traj, seed)}: $1-F$ with trajectories.
+  \end{itemize}
+\item[\code{_AENet(d, hidden, latent)}] PyTorch module: encoder \code{Linear+Tanh} layers to the latent size (with tanh), decoder mirrored with a linear output.
+\item[\code{Autoencoder(...)}] Defaults \code{hidden=(32,16)}, \code{latent=2}, \code{epochs=40}, \code{batch=128}, \code{lr=1e-3}; trains with MSE and Adam; \code{score} = per-record mean squared error. In the experiments \code{latent} is set to $n_{\text{qubits}}-n_{\text{trash}}=4$, matching the QAE's 4 latent qubits.
+\item[\code{TinyAutoencoder(latent=2, **kw)}] \code{Autoencoder(hidden=(), lr=1e-2)}: $8\to4\to8$, 76 parameters.
+\item[\code{SklearnDetector(kind, seed)}] \code{"ocsvm"}: \code{OneClassSVM(kernel="rbf", gamma="scale", nu=0.05)}; otherwise \code{IsolationForest(n_estimators=200)}. Score $=-$\code{decision_function}. \code{n_params} is an approximate model size (support-vector numbers, or 2 per tree node).
+\item[\code{fuse_scores(score_list_val, score_list_eval)}] the QCF rule (Section~\ref{sec:fusionml}). Input: a list of validation score arrays (one per detector) and a list of dictionaries \code{{set name: scores}}. Output: fused validation scores and a dictionary of fused evaluation scores. Equal weights.
+\end{description}
+Every detector follows the same tiny interface: \code{fit(train data)} returns itself and sets \code{n_params}, \code{train_time}; \code{score(data)} returns one number per record, higher = more anomalous.
+
+\subsection{\texttt{src/experiments.py} -- the experiments}
+Global settings at the top: \code{SEEDS = [0,1,2,3,4]}, \code{MAIN = dict(n_qubits=8, n_trash=4, reps=3)}, \code{THRESH_PCT = 95}, \code{EVAL_SETS} (maps ``KDDTest+''/``KDDTest-21'' to keys).
+\begin{description}
+\item[\code{metrics(y, s, thr)}] AUC, PR-AUC, accuracy, precision, recall, F1 (attack = positive).
+\item[\code{run_detectors(ds, seed, cfg=MAIN)}] makes the split; trains the QAE on angles and Classical AE, Tiny AE, OC-SVM, IForest on the PCA features; scores validation and both test sets; builds QCF and QCF-Lite with \code{fuse_scores}; trains the reference AE ($76\to64\to32\to8\to32\to64\to76$) on all features. Returns a dictionary \code{model name -> {"val", "eval", "params", "time", ("model")}} and the split.
+\item[\code{e1_main(ds)}] E1. For every seed and model: threshold from validation, metrics on both test sets, per-category flagged rates on KDDTest+. Saves seed-0 scores and loss curves.
+\item[\code{e2_ablation(ds)}] E2. $n\in\{4,6,8\}$ qubits ($t=n/2$ trash, PCA $k=n$), reps $\in\{1,2,3\}$, seeds 0 and 1. Records parameters, CX count, train time, AUC on both sets, final loss.
+\item[\code{e3_noise(ds, qae, ae, sp)}] E3 using the seed-0 models. (a) Gate noise on a fixed subset of 300 validation and 700 test records, $p_{\text{CX}}\in\{0,10^{-3},5\cdot10^{-3},10^{-2},2\cdot10^{-2}\}$, $p_{R_Y}=p_{\text{CX}}/10$, 8 trajectories per record; (b) shot noise on the full sets: $\hat F=\text{Binomial}(S,F)/S$ for $S\in\{\text{exact},10^4,10^3,100,50\}$. For each condition both QAE and QCF (QAE+AE) metrics are computed, with thresholds recomputed from the equally noisy validation scores.
+\item[\code{e4_fusion_weight(ds)}] E4 (weight). Using seed-0 scores, AUC of $\alpha z_Q+(1-\alpha)z_C$ for $\alpha=0,0.1,\dots,1$.
+\item[\code{main()}] runs E1--E4 and writes \code{dataset_info.json}. \code{python src/experiments.py ablation} runs only E2.
+\end{description}
+
+\subsection{\texttt{src/e5\_fusion\_partners.py}}
+For every seed, runs \code{run_detectors} and fuses the QAE with each classical detector in \code{PARTNERS} (AE, Tiny AE, OC-SVM, IForest) using the QCF rule. Answers: ``which classical detector gains most from adding the quantum score?''
+
+\subsection{\texttt{src/figures.py}}
+Reads the result files and writes \code{results/figures/*.png} and \code{*.pdf}, LaTeX table bodies \code{results/table_*.tex}, and \code{results/numbers.tex} (one \code{\textbackslash newcommand} per number used in the paper and report, so no number is ever typed by hand). It needs E1--E4 outputs and \code{verification.json}; the partner figure is drawn only if \code{e4_fusion_partners.csv} exists.
+
+\subsection{\texttt{src/run\_all.py}}
+Runs, as subprocesses: \code{verify_qiskit.py}, then \code{experiments.py} (skipped with \code{--quick}), then \code{figures.py}. Stops at the first error (\code{check=True}).
+
+\subsection{\texttt{src/run\_on\_ibm\_hardware.py}}
+Runs the trained seed-0 QAE on a fake (offline) or real IBM device. Covered in Part VII.
+
+\section{Results files: how they are produced and how to read them}
+\subsection{Overview}
+\begin{center}\small
+\begin{tabular}{@{}p{4.3cm}p{3.4cm}p{7.2cm}@{}}
+\toprule
+File & Produced by & Content \\
+\midrule
+\code{e1_main_runs.csv} & \code{e1_main} & one row per seed $\times$ model $\times$ test set (80 rows) \\
+\code{e1_main_summary.csv} & \code{e1_main} & mean and std over seeds per test set and model \\
+\code{e4_category_rates.csv} & \code{e1_main} & flagged rate per model and family on KDDTest+ \\
+\code{seed0_scores.npz} & \code{e1_main} & raw scores of every model (seed 0) + labels \\
+\code{loss_curves.json} & \code{e1_main} & training curves of QAE and Classical AE (seed 0) \\
+\code{e2_ablation_runs.csv}, \code{_summary.csv} & \code{e2_ablation} & qubits $\times$ reps results \\
+\code{e3_noise.csv} & \code{e3_noise} & gate-noise and shot-noise rows \\
+\code{e4_fusion_weight.csv} & \code{e4_fusion_weight} & AUC vs fusion weight $\alpha$ \\
+\code{e4_fusion_partners*.csv} & \code{e5_fusion_partners.py} & fusion with each classical partner \\
+\code{dataset_info.json} & \code{main} & dataset counts, 76 features, runtime \\
+\code{verification.json}, \code{qae_circuit.png} & \code{verify_qiskit.py} & simulator check, circuit drawing \\
+\code{figures/}, \code{table_*.tex}, \code{numbers.tex} & \code{figures.py} & figures, tables, number macros \\
+\code{hardware/} & \code{run_on_ibm_hardware.py} & hardware/dry-run results (Part VII) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\texttt{e1\_main\_summary.csv} -- the main table}
+This CSV has a \emph{two-level header}: the first row names the metric, the second says \code{mean} or \code{std}; the first two columns are \code{dataset} and \code{model}. It looks like:
+\begin{lstlisting}
+,,params,params,train_time_s,train_time_s,AUC,AUC,PR-AUC,PR-AUC,...
+,,mean,std,mean,std,mean,std,mean,std,...
+dataset,model,,,,,,,,,...
+KDDTest+,AE on all features (reference),14612.0,0.0,16.5,3.1,0.9...,0.001...
+\end{lstlisting}
+Columns:
+\begin{description}
+\item[\code{params}] number of trainable parameters (QAE: 32; Tiny AE: 76; Classical AE: 1{,}772; fusions: sum of the two parts; sklearn models: approximate size).
+\item[\code{train_time_s}] training time in seconds on the machine that ran it (QAE time includes all 3 restarts).
+\item[\code{AUC}] ROC-AUC, threshold-free; the main metric.
+\item[\code{PR-AUC}] average precision; compare against the attack fraction (0.57 / 0.82), not 0.5.
+\item[\code{Accuracy}, \code{Precision}, \code{Recall}, \code{F1}] at the 95th-percentile threshold.
+\end{description}
+Each has a mean and a standard deviation over the 5 seeds. Rows: 8 models $\times$ 2 test sets. Easiest way to read it:
+\begin{lstlisting}[language=Python]
+import pandas as pd
+s = pd.read_csv("results/e1_main_summary.csv", header=[0, 1], index_col=[0, 1])
+print(s.xs("AUC", axis=1, level=0).round(3))          # AUC mean and std per model
+print(s.loc["KDDTest-21"][[("AUC", "mean"), ("F1", "mean")]].round(3))
+\end{lstlisting}
+\begin{idea}{How to interpret the main table}
+\begin{itemize}
+\item Compare AUC first. A difference smaller than the std values is not convincing.
+\item Compare the QAE with the \emph{Tiny AE} (same budget) and with the Classical AE (bigger).
+\item Check whether QCF beats \emph{both} of its parts; that is the complementarity claim.
+\item Look at KDDTest-21 separately: all models drop there; the ranking matters.
+\item ``AE on all features'' is a reference ceiling with far more information, not a competitor.
+\end{itemize}
+\end{idea}
+
+\subsection{\texttt{e1\_main\_runs.csv}}
+Plain table, one row per (seed, model, dataset), columns \code{seed, model, dataset, params, train_time_s, AUC, PR-AUC, Accuracy, Precision, Recall, F1}. Use it to compute your own statistics (e.g.\ in how many seeds QCF beats the AE).
+
+\subsection{\texttt{e4\_category\_rates.csv}}
+Columns \code{model, category, n, flagged_rate}, averaged over seeds, on KDDTest+. \code{flagged_rate} is the fraction of that family's records above the threshold: for an attack family it is the \textbf{detection rate (recall)}; for \code{Normal} it is the \textbf{false-positive rate on test normal traffic}. The latter is often not exactly 5\%, because normal traffic in KDDTest+ is distributed somewhat differently from normal traffic in KDDTrain+ (dataset shift). Expect DoS and Probe to be detected far better than R2L and U2R (Part I).
+
+\subsection{\texttt{e2\_ablation\_runs.csv} / \texttt{e2\_ablation\_summary.csv}}
+Columns \code{qubits}, \code{reps}, \code{seed}, \code{params}, \code{cx_gates}, \code{train_time_s}, \code{AUC_KDDTest+}, \code{AUC_KDDTest-21}, \code{final_loss}; the summary averages over the two seeds (two-level header again). Questions to ask: does AUC grow with qubits (more PCA components kept)? With depth? Is the extra CX cost (which hurts on hardware) worth it? Is a lower \code{final_loss} always a better detector? (Not necessarily: a model that compresses everything well, attacks included, is a poor detector.)
+
+\subsection{\texttt{e3\_noise.csv}}
+Columns:
+\begin{description}
+\item[\code{study}] \code{gate_noise} or \code{shots}.
+\item[\code{p_cx}, \code{p_ry}] depolarizing probabilities after each CNOT / $\RY$.
+\item[\code{shots}] \code{exact} or the number of shots.
+\item[\code{mean_val_fidelity}] the average fidelity $F$ of normal validation records under that condition. Noise pulls it down towards $1/16$ (random trash bits).
+\item[\code{QAE_AUC}, \code{QAE_F1}, \code{QCF_AUC}, \code{QCF_F1}] detection quality of the QAE alone and fused with the Classical AE.
+\end{description}
+\begin{warn}[Compare like with like]
+Gate-noise rows use a fixed subset (300 validation + 700 test records), so their AUCs are \emph{not} directly comparable with E1's full-test numbers. Compare each gate-noise row with the $p_{\text{CX}}=0$ row of the same study. Shot-noise rows use the full test set.
+\end{warn}
+
+\subsection{\texttt{e4\_fusion\_weight.csv} and \texttt{e4\_fusion\_partners.csv}}
+\code{e4_fusion_weight.csv}: \code{alpha_quantum} (0 = AE only, 1 = QAE only), \code{dataset}, \code{AUC}; seed 0 only. A curve that peaks in the middle means the two scores are complementary.\\
+\code{e4_fusion_partners.csv}: \code{partner}, \code{partner_key} (AE, TAE, SVM, IF), \code{set_key} (\code{P} = KDDTest+, \code{H} = KDDTest-21), \code{AUC_alone} (partner alone), \code{AUC_QAE}, \code{AUC_fused}, \code{gain} $=$ fused $-$ alone, \code{seeds_improved} (in how many of 5 seeds fusion beat the partner alone). The per-seed rows are in \code{e4_fusion_partners_runs.csv}.
+
+\subsection{\texttt{seed0\_scores.npz} and \texttt{loss\_curves.json}}
+\begin{lstlisting}[language=Python]
+import numpy as np
+s = np.load("results/seed0_scores.npz")
+print(s.files)    # 'y_test', 'y_test21', 'QAE (proposed circuit)__test', ..., '<model>__val'
+qae = s["QAE (proposed circuit)__test"]; y = s["y_test"]
+\end{lstlisting}
+\code{loss_curves.json} holds \code{"QAE"} (12 epoch costs) and \code{"Classical AE"} (40 epoch losses).
+
+\subsection{\texttt{dataset\_info.json}}
+Counts of records and attacks per file, \code{n_features_after_encoding} (76), category counts and the total runtime. Note: the key \code{pca4_explained_variance} is a historical name; it actually stores the explained variance ratio of the \emph{main} PCA ($k=8$) for seed 0.
+
+\subsection{Figures}
+\begin{center}\small
+\begin{tabular}{@{}p{3.6cm}p{11.4cm}@{}}
+\toprule
+Figure & What it shows and how to read it \\
+\midrule
+\code{fig_roc} & ROC curves (seed 0) on both test sets for QCF, QCF-Lite, QAE, AE, OC-SVM, IForest. Higher and further left is better; dotted diagonal = random. \\
+\code{fig_score_hist} & Histogram of QAE scores for normal vs attack on KDDTest+, with the threshold line. Good separation = little overlap. \\
+\code{fig_loss} & QAE training cost and Classical AE loss per epoch. Should decrease smoothly. \\
+\code{fig_ablation} & AUC vs depth for 4, 6, 8 qubits, with error bars (std over 2 seeds). \\
+\code{fig_noise} & (a) AUC vs $p_{\text{CX}}$ (symlog axis); (b) AUC vs shots. Flat lines = robust. \\
+\code{fig_category} & Detection rate per attack family for QAE, Tiny AE, AE, QCF-Lite, QCF. \\
+\code{fig_fusion_weight} & AUC vs $\alpha$. \\
+\code{fig_partners} & For each classical detector: AUC alone vs fused with QAE; dashed line = QAE alone. \\
+\bottomrule
+\end{tabular}
+\end{center}
+If they exist on your machine, two figures are shown below as examples.
+
+\IfFileExists{../results/figures/fig_roc.pdf}{\begin{center}\includegraphics[width=0.9\textwidth]{fig_roc.pdf}\end{center}}{\textit{(fig\_roc.pdf not found -- run \code{python src/figures.py}.)}}
+
+\IfFileExists{../results/qae_circuit.png}{\begin{center}\includegraphics[width=0.95\textwidth]{qae_circuit.png}\\\small The 4-qubit, 3-rep version of our circuit drawn by Qiskit in \code{verify_qiskit.py}.\end{center}}{}
+
+\subsection{\texttt{numbers.tex}: macro naming}
+Every macro is \texttt{\textbackslash<Model><Metric><Set>}: model keys \code{QAE, QCF, QCFL, AE, TAE, SVM, IF, AEALL}; metric keys \code{Auc, Fone, Prec, Rec, Acc, AucSd}; set keys \code{P} (KDDTest+) and \code{H} (KDDTest-21). Example: \texttt{\textbackslash QCFAucH} is the mean AUC of QCF on KDDTest-21. Others: \texttt{\textbackslash QAEFpr} (false-positive rate in \%), \texttt{\textbackslash FPAEPFused} (fusion-partner AUCs), \texttt{\textbackslash NoiseTenQAE} (QAE AUC at $p_{\text{CX}}=10^{-2}$), \texttt{\textbackslash ShotsHundredQAE}, \texttt{\textbackslash AblBest}. In the paper write \texttt{AUC of \textbackslash QCFAucP} instead of typing a number; when results change, re-run \code{figures.py} and rebuild.
+
+\section{How to change settings}
+\begin{center}\small
+\begin{longtable}{@{}p{3.4cm}p{5.0cm}p{6.6cm}@{}}
+\toprule
+Setting & Where & Notes \\
+\midrule\endhead
+Qubits, trash qubits, depth & \code{MAIN} in \code{experiments.py} & PCA size $k$ follows \code{n_qubits} automatically; Classical/Tiny AE latent $=$ \code{n_qubits - n_trash}. \\
+QAE epochs, batch, lr, restarts & defaults of \code{QuantumAutoencoder} in \code{models.py}, or add to \code{MAIN} & \code{MAIN} is passed as \code{**cfg} to the QAE, so \code{MAIN = dict(n_qubits=8, n_trash=4, reps=3, epochs=20)} works for E1. E2 builds its own QAEs with defaults. \\
+Classical AE size/training & \code{Autoencoder(...)} call in \code{run_detectors}; defaults in \code{models.py} & \code{hidden=(32,16)}, \code{epochs=40}, \code{batch=128}, \code{lr=1e-3}. \\
+OC-SVM $\nu$, IForest trees & \code{SklearnDetector.fit} & \code{nu=0.05}, \code{n_estimators=200}. \\
+Threshold & \code{THRESH_PCT} & 95 $\Rightarrow$ about 5\% false alarms; 99 $\Rightarrow$ fewer alarms, lower recall. \\
+Seeds & \code{SEEDS} & E2 uses the first two. \\
+Train/validation sizes & \code{make_split(..., n_train=5000, n_val=5000)} & Bigger = slower QAE training. \\
+Angle range & \code{make_split}: \code{np.percentile(..., 1)} and \code{99} & \\
+Clip range & \code{Preprocessor.transform}: \code{np.clip(Z, -10, 10)} & \\
+Fusion weight & \code{fuse_scores} (equal weights); \code{e4_fusion_weight} grid & See the snippet below. \\
+Ablation grid & lists in \code{e2_ablation} & \code{figures.py} assumes qubits 4, 6, 8. \\
+Noise levels, shots & lists in \code{e3_noise}; \code{n_traj=8}; subset sizes 300/700 & \code{figures.py} (\code{tables}) looks up exactly these values; update it if you change them. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+A weighted version of the fusion (keeping the default behaviour):
+\begin{lstlisting}[language=Python]
+def fuse_scores(score_list_val, score_list_eval, weights=None):
+    k = len(score_list_val)
+    w = np.ones(k) / k if weights is None else np.asarray(weights) / np.sum(weights)
+    zs_val, zs_eval = [], []
+    for v, e in zip(score_list_val, score_list_eval):
+        mu, sd = v.mean(), v.std() + 1e-12
+        zs_val.append((v - mu) / sd)
+        zs_eval.append({key: (x - mu) / sd for key, x in e.items()})
+    fused_val = np.tensordot(w, np.array(zs_val), axes=1)
+    fused_eval = {key: np.tensordot(w, np.array([z[key] for z in zs_eval]), axes=1)
+                  for key in zs_eval[0]}
+    return fused_val, fused_eval
+\end{lstlisting}
+\begin{warn}[Choose settings before looking at test results]
+Every setting you tune by watching test AUC is a small leak. Decide settings using reasoning, the training loss or validation data, then run the test once. If you explore, say so in the paper.
+\end{warn}
+
+\section{How to add a new dataset (step by step)}\label{sec:newdataset}
+The experiments only need a dictionary with the same keys as \code{load_dataset()}. Example for UNSW-NB15:
+\begin{enumerate}
+\item \textbf{Get the data.} Download the official training and testing CSVs into \code{data/}. Open them and read the header row: note the categorical columns (in UNSW-NB15 these are \code{proto}, \code{service}, \code{state}), the binary label column (\code{label}), the attack-family column (\code{attack_cat}) and any ID column (\code{id}) to drop.
+\item \textbf{Write a loader} in a new file \code{src/data_unsw.py} that reuses the same ideas:
+\begin{lstlisting}[language=Python]
+import os, numpy as np, pandas as pd
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from data import DATA_DIR
+
+CAT = ["proto", "service", "state"]
+
+def load_unsw():
+    tr = pd.read_csv(os.path.join(DATA_DIR, "UNSW_NB15_training-set.csv"))
+    te = pd.read_csv(os.path.join(DATA_DIR, "UNSW_NB15_testing-set.csv"))
+    drop = ["id", "label", "attack_cat"]
+    num = [c for c in tr.columns if c not in CAT + drop]
+    normal = tr[tr["label"] == 0]
+    ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(normal[CAT])
+    raw = lambda d: np.hstack([np.log1p(d[num].to_numpy(float).clip(min=0)),
+                               ohe.transform(d[CAT])])
+    sc = StandardScaler().fit(raw(normal))
+    f = lambda d: np.clip(sc.transform(raw(d)), -10, 10)
+    half = len(te) // 2          # no official "hard" set: split test in two halves
+    t1, t2 = te.iloc[:half], te.iloc[half:]
+    return {"pre": None, "X_normal_pool": f(normal),
+            "X_test": f(t1), "y_test": t1["label"].to_numpy(),
+            "cat_test": t1["attack_cat"].fillna("Normal").to_numpy(),
+            "X_test21": f(t2), "y_test21": t2["label"].to_numpy(),
+            "cat_test21": t2["attack_cat"].fillna("Normal").to_numpy(),
+            "n_train_total": len(tr), "n_train_normal": len(normal)}
+\end{lstlisting}
+(Check the exact file and column names against your download; the family names will differ from NSL-KDD, so the per-category list \code{["Normal","DoS","Probe","R2L","U2R"]} in \code{e1_main} must be changed to the new families, e.g.\ by using \code{np.unique(ds["cat_test"])}.)
+\item \textbf{Keep results separate}: in \code{experiments.py} set \code{RES} to a new folder such as \code{results/unsw}, and replace \code{load_dataset()} with \code{load_unsw()} in \code{main()} (or add a command-line switch).
+\item \textbf{Rename the test sets} in \code{EVAL_SETS} (e.g.\ ``UNSW-test-A'', ``UNSW-test-B''); the internal keys \code{"test"}/\code{"test21"} can stay.
+\item \textbf{Smoke test first}: \code{SEEDS = [0]}, QAE \code{epochs=2}, to check that everything runs end to end in a few minutes. Then restore the real settings.
+\item \textbf{Figures}: point \code{figures.py} to the new folder (its \code{RES}), and adapt category names in \code{fig_category}/\code{tables}.
+\end{enumerate}
+
+\section{How to add a new detector}
+Example: Local Outlier Factor (LOF) from scikit-learn.
+\begin{enumerate}
+\item In \code{models.py}, write a class with the standard interface:
+\begin{lstlisting}[language=Python]
+from sklearn.neighbors import LocalOutlierFactor
+
+class LOFDetector:
+    def __init__(self, seed=0):
+        self.seed = seed
+    def fit(self, X):
+        t0 = time.time()
+        self.m = LocalOutlierFactor(n_neighbors=20, novelty=True).fit(X)
+        self.n_params = int(X.size)          # it stores the training data
+        self.train_time = time.time() - t0
+        return self
+    def score(self, X):
+        return -self.m.decision_function(X)  # higher = more anomalous
+\end{lstlisting}
+\item Import it in \code{experiments.py} and add one line to the \code{dets} dictionary in \code{run_detectors}: \code{"LOF": (LOFDetector(seed), P),}.
+\item In \code{figures.py} add a colour to \code{COL} and a short name to \code{SHORT}, and add the model to the lists in \code{fig_roc}, \code{fig_category} and \code{best_order} in \code{tables} if you want it to appear there.
+\item Optionally add it to \code{PARTNERS} in \code{e5_fusion_partners.py} to test fusion with the QAE.
+\end{enumerate}
+
+\section{Common errors and fixes}
+\begin{center}\small
+\begin{longtable}{@{}p{5.6cm}p{9.4cm}@{}}
+\toprule
+Symptom & Fix \\
+\midrule\endhead
+\code{ModuleNotFoundError: No module named 'qiskit'} (or torch, ...) & \code{pip install -r requirements.txt} in the \emph{same} Python you run (check with \code{python -c "import sys; print(sys.executable)"}). \\
+\code{ModuleNotFoundError: No module named 'data'} & Run scripts as \code{python src/xyz.py} (Python then adds \code{src/} to the path), or \code{cd src} first. \\
+\code{TypeError: ... unexpected keyword 'sparse_output'} & scikit-learn too old: \code{pip install -U "scikit-learn>=1.4"}. \\
+\code{FileNotFoundError: ... KDDTrain+.txt} & Put the three files in \code{data/} (download command in README.md). \\
+Circuit drawing fails (\code{pylatexenc}/matplotlib error) & \code{pip install pylatexenc matplotlib}. \\
+\code{MemoryError} or very slow in \code{noisy_fidelity} & Density matrices of 8 qubits are big; use \code{trajectory_fidelity} or a smaller \code{batch}. \\
+\code{KeyError} in \code{figures.py} & A result file is missing or you changed a grid (noise levels, qubits) that \code{figures.py} expects; run the missing experiment or update \code{figures.py}. \\
+\code{ValueError: unsupported gate ...} in \code{qsim.py} & You added a gate other than RY/CX to the circuit; extend the simulator first (and its verification). \\
+\code{AssertionError: feature map must be RY(x_i) on qubit i} & The fast path requires the encoding layer first; data re-uploading needs a new simulator path. \\
+Results differ slightly between machines & Different library versions / BLAS can change the last digits; seeds make each machine reproducible, not every machine identical. \\
+\code{latexmk} not found / ``perl'' missing & MiKTeX's latexmk needs Perl (e.g.\ Strawberry Perl); alternatively run \code{pdflatex} twice (plus \code{bibtex} for the paper). \\
+LaTeX: ``I can't write on file ... .pdf'' & The PDF is open in a viewer that locks it (e.g.\ Acrobat); close it and rebuild. \\
+LaTeX: \code{numbers.tex} not found & Run \code{python src/figures.py} first; the paper and report \code{\input} it. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Rebuilding the paper, report, slides and this handbook}
+All documents are LaTeX. With MiKTeX (or TeX Live) installed:
+\begin{lstlisting}
+cd C:\Users\akash\Downloads\UROP\paper  ; latexmk -pdf paper.tex
+cd C:\Users\akash\Downloads\UROP\report ; latexmk -pdf UROP_Final_Report.tex
+cd C:\Users\akash\Downloads\UROP\docs   ; latexmk -pdf Project_Guide.tex
+cd C:\Users\akash\Downloads\UROP\docs   ; latexmk -pdf Slides.tex
+cd C:\Users\akash\Downloads\UROP\docs   ; latexmk -pdf -interaction=nonstopmode Handbook.tex
+latexmk -c      # inside a folder: delete auxiliary files, keep the PDF
+\end{lstlisting}
+\code{latexmk} runs \code{pdflatex} and \code{bibtex} as many times as needed for references and cross-references. The paper and report read figures from \code{../results/figures/} and numbers from \code{../results/numbers.tex}, so the standard update cycle is:
+\begin{center}
+\code{experiments} $\rightarrow$ \code{figures.py} $\rightarrow$ \code{latexmk} (paper, report, slides).
+\end{center}
+
+\begin{selfcheck}
+\begin{enumerate}[label=VI.\arabic*]
+\item Which function is the single source of truth for the quantum circuit?
+\item Which simulator method is used for training, and which for the 8-qubit noise study?
+\item Why does \code{QuantumAutoencoder.fit} train 3 times? How does it choose, and why is that choice not leakage?
+\item What does the \code{Normal} row of \code{e4_category_rates.csv} measure?
+\item You want 6 qubits with 3 trash qubits in E1. What do you change?
+\item Why must you not compare a gate-noise AUC from \code{e3_noise.csv} directly with E1's AUC?
+\item What do you need to run after \code{e5_fusion_partners.py} to get \code{fig_partners}?
+\item How would you refer to the mean F1 of the Tiny AE on KDDTest+ in the paper?
+\item Name the four things a new detector class must provide.
+\end{enumerate}
+\end{selfcheck}
+
+\begin{answers}[Answers to Part VI]
+\begin{enumerate}[label=VI.\arabic*]
+\item \code{build_qae_circuit} in \code{qsim.py}.
+\item \code{fidelity_fast} for training/scoring; \code{trajectory_fidelity} for 8-qubit noise.
+\item To reduce sensitivity to bad random initialisations (local minima). It keeps the lowest final \emph{training} cost, computed on normal training data only.
+\item The false-positive rate on normal KDDTest+ traffic.
+\item \code{MAIN = dict(n_qubits=6, n_trash=3, reps=3)} in \code{experiments.py} (PCA and AE latent follow automatically).
+\item Gate-noise rows use a 1{,}000-record subset; compare with their own $p_{\text{CX}}=0$ row.
+\item \code{python src/figures.py}.
+\item \texttt{\textbackslash TAEFoneP}.
+\item \code{fit(X)} returning self, \code{score(X)}, and the attributes \code{n_params} and \code{train_time}.
+\end{enumerate}
+\end{answers}
+
+\clearpage
+% =====================================================================
+\part{Running on Real Quantum Hardware}
+% =====================================================================
+
+\begin{idea}{Where to look}
+Two project files cover hardware: \code{src/run_on_ibm_hardware.py} (the script) and \code{docs/IBM_Hardware_Guide.md} (the step-by-step guide with exact commands, options and troubleshooting). This Part explains the \emph{concepts} behind them so the output makes sense. If anything here disagrees with the script's own help (\code{python src/run_on_ibm_hardware.py -h}) or the guide, trust those, because IBM's platform changes over time.
+\end{idea}
+
+\section{IBM Quantum Platform in brief}
+IBM gives cloud access to its superconducting quantum computers through \textbf{IBM Quantum Platform}. You write circuits in Qiskit on your laptop, send them with the Python package \code{qiskit-ibm-runtime}, the job waits in a \textbf{queue}, runs on the chip, and measurement results come back.
+\begin{itemize}
+\item \textbf{Devices (backends)} have names such as \texttt{ibm\_brisbane}, \texttt{ibm\_torino} or \texttt{ibm\_fez}, each with 100+ qubits. Different generations (``Eagle'', ``Heron'') have different native two-qubit gates (ECR or CZ) and error rates.
+\item \textbf{Open Plan.} A free plan with a small monthly allowance of QPU (quantum processing unit) time; when our guide was written it was about \textbf{10 minutes per month}. Limits and rules change, so check the current plan on IBM's site. Ten minutes is enough for a few carefully planned runs of our detector, not for training on hardware.
+\item \textbf{Primitives.} Modern Qiskit Runtime offers two building blocks: the \textbf{Sampler} (returns measured bitstrings/counts; what we use) and the \textbf{Estimator} (returns expectation values of observables, with built-in error-mitigation options).
+\item \textbf{Account and API key.} You create an account (IBMid), create an API key, and save it once on your computer with \code{QiskitRuntimeService.save_account(...)}. The key is stored in your user folder (in \code{.qiskit}), \textbf{never} in the project. Our script only calls \code{QiskitRuntimeService()}, which reads the saved account. Never paste the key into code, git, chats or screenshots; if it leaks, delete it on IBM's site and create a new one.
+\end{itemize}
+
+\section{What changes between simulation and hardware}
+\subsection{Native gates}
+A real chip can only perform a few \textbf{native (basis) gates}, typically $R_Z(\phi)$, $\sqrt X$ (\code{sx}), $X$ and one two-qubit gate (ECR or CZ). Our $\RY$ and CX gates must be rewritten in these. For example, an $\RY(\theta)$ becomes a short sequence of $\sqrt X$ and $R_Z$ gates, and a CX becomes one native two-qubit gate plus single-qubit rotations. Single-qubit gates are cheap and accurate; \textbf{two-qubit gates are where most errors come from}. ($R_Z$ is usually implemented ``virtually'' in software and is essentially free.)
+
+\subsection{Connectivity and SWAP overhead}
+On a chip, a two-qubit gate is only possible between physically \emph{neighbouring} qubits. IBM chips use a \textbf{heavy-hexagon} layout, where each qubit has at most 3 neighbours. Our ansatz uses \emph{full} entanglement: a CX between every pair of the 8 qubits (28 pairs per layer). Most of those pairs are not neighbours on the chip.
+
+The \textbf{transpiler} fixes this by inserting \textbf{SWAP} gates that move qubit states around until the two qubits are adjacent. One SWAP costs 3 CX gates.
+
+\begin{example}{SWAP overhead on a line}
+Four qubits in a line: $0-1-2-3$. A CX between qubits 0 and 3 is not allowed directly. Route: SWAP(0,1) then SWAP(1,2) brings qubit 0's state next to qubit 3; then CX. Cost: $2\times3+1=7$ two-qubit gates instead of 1. In our 8-qubit circuit with 84 logical CNOTs, the transpiled circuit typically contains well over 200 two-qubit gates; the script prints the exact number (``2-qubit gates ... (logical 84 CX, $\sim$nn SWAPs)'').
+\end{example}
+
+\begin{center}
+\begin{tikzpicture}[q/.style={circle,draw,fill=blue!8,minimum size=6mm,font=\small}]
+\foreach \i in {0,...,3} \node[q] (a\i) at (\i*1.6,0) {\i};
+\draw (a0)--(a1)--(a2)--(a3);
+\draw[->,red,thick,bend left=40] (a0) to node[above,font=\footnotesize] {want CX(0,3): not adjacent} (a3);
+\node[font=\footnotesize,align=center] at (2.4,-1) {transpiler inserts SWAPs along the path};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Transpilation}
+\textbf{Transpilation} turns a logical circuit into a circuit the device can execute (an ``ISA circuit''): choose which physical qubits to use (\emph{layout}), insert SWAPs (\emph{routing}), rewrite gates into native gates (\emph{basis translation}) and simplify (\emph{optimisation}). Qiskit's preset pass managers have optimisation levels 0--3; higher levels try harder to reduce gate count (our script uses level 3 with a fixed seed). Qiskit Runtime requires circuits to be transpiled for the target device before submission.
+
+\begin{idea}{The design lesson}
+The logical gate count (84 CX) understates the real cost. A hardware-aware ansatz (e.g.\ CNOTs only between neighbours, ``linear'' or ``circular'' entanglement) would need far fewer SWAPs, but it is a \emph{different model} and would have to be retrained and re-evaluated in simulation first. This is a good future-work item (Part VIII).
+\end{idea}
+
+\section{Shots and measuring the fidelity}
+On hardware we cannot read amplitudes; the script measures only the 4 trash qubits, repeats the circuit for $S$ shots, and computes
+\[ \hat F=\frac{\#\{\text{shots with trash}=0000\}}{S},\qquad \text{score}=1-\hat F. \]
+Because of the little-endian convention, be careful which bits of a bitstring correspond to which trash qubits; when \emph{all} measured bits must be 0 (as for \code{'0000'}), the order happens not to matter, which is convenient.
+
+Shot noise adds a standard error of $\sqrt{F(1-F)/S}$ (Part IV), exactly what E3(b) simulated. Total cost grows with \emph{records} $\times$ \emph{shots}: the default (200 test + 100 validation records, 1{,}000 shots) is 300{,}000 shots in one job. Run a small configuration first and check the real QPU usage the script prints (from the job's usage information) before planning more.
+
+\section{Error mitigation basics}
+\textbf{Error correction} (encoding one logical qubit in many physical qubits) is not yet practical at our scale. \textbf{Error mitigation} instead reduces the \emph{effect} of noise on the estimated numbers, at the cost of extra shots or circuits:
+\begin{description}
+\item[Readout (measurement) error mitigation] Calibrate how often each prepared bit value is misread, then correct the measured probabilities by inverting that ``confusion matrix''.
+\item[Dynamical decoupling (DD)] While a qubit waits idle, apply pulse sequences (e.g.\ $X$ then $-X$) that cancel slow environmental noise. Option \code{--dd} in our script.
+\item[Pauli twirling] Randomly surround noisy gates with Pauli gates (that cancel out logically), turning complicated coherent errors into simpler random (Pauli) noise, which averages better and is closer to the depolarizing model we simulated. Option \code{--twirling}.
+\item[Zero-noise extrapolation (ZNE)] Deliberately run at amplified noise levels (e.g.\ $\times1$, $\times3$, $\times5$) and extrapolate the result back to zero noise. Available mostly for expectation values (Estimator).
+\end{description}
+
+\begin{example}{readout error correction on one qubit}
+Calibration: a prepared 0 is read as 0 with probability 0.97; a prepared 1 is read as 1 with probability 0.95. Confusion matrix (columns = true value, rows = read value): $M=\begin{pmatrix}0.97&0.05\\0.03&0.95\end{pmatrix}$. We measure $(0.90,0.10)$. True probabilities $=M^{-1}(0.90,0.10)^\top$:
+\[ \det M=0.92,\quad M^{-1}=\frac1{0.92}\begin{pmatrix}0.95&-0.05\\-0.03&0.97\end{pmatrix},\quad \frac1{0.92}\begin{pmatrix}0.855-0.005\\-0.027+0.097\end{pmatrix}\approx\begin{pmatrix}0.924\\0.076\end{pmatrix}. \]
+So the true $P(0)$ was about $0.924$, higher than the raw $0.90$.
+\end{example}
+
+\section{What to expect, and how to judge a hardware run}
+\begin{itemize}
+\item \textbf{All fidelities drop.} With hundreds of noisy two-qubit gates and readout errors, normal and attack records both get lower $F$. With extreme noise the trash bits become random and $F\to1/16=0.0625$.
+\item \textbf{Ranking is what matters.} If attacks still score higher than normal records, AUC stays useful even though every score moved. A uniform readout loss scales all fidelities similarly, so AUC changes less than the mean fidelity.
+\item \textbf{Recalibrate the threshold on hardware.} A threshold computed from noiseless validation scores would flag almost everything on hardware. The script therefore also runs normal validation records on the device and takes the 95th percentile of \emph{their hardware scores}, the same rule as in the paper. Fusion would similarly need the z-score statistics of hardware scores.
+\item \textbf{Compare with E3.} Our gate-noise study applied depolarizing noise to the \emph{logical} 84-CX circuit. The chip runs more two-qubit gates and adds readout error, so it usually behaves like the higher end of our $p_{\text{CX}}$ range. Pearson correlation between ideal and hardware fidelities (printed by the script) tells you how much record-level structure survives.
+\end{itemize}
+
+\section{A safe workflow}
+\begin{enumerate}
+\item \textbf{Dry run offline} (free, no account): \code{python src/run_on_ibm_hardware.py --dry-run}. It uses a fake IBM backend (a local copy of a real device's layout, gate set and noise) simulated by Qiskit Aer. Check transpiled gate counts and that the pipeline works. Smaller example: \code{--dry-run --n-records 60 --n-val 40 --shots 1000}.
+\item \textbf{Account setup} once, as described in \code{docs/IBM_Hardware_Guide.md} (token saved with \code{QiskitRuntimeService.save_account}; never in the project).
+\item \textbf{Small real run}: e.g.\ \code{python src/run_on_ibm_hardware.py --backend <name> --n-records 60 --n-val 40 --shots 1000} (or \code{--least-busy}). The script asks for confirmation before submitting. Note the job id.
+\item \textbf{Check QPU usage}, then decide whether a full run fits the monthly budget: \code{python src/run_on_ibm_hardware.py --backend <name> --n-records 200 --shots 1000}.
+\item \textbf{Record everything}: results land in \code{results/hardware/} (a JSON summary with settings, gate counts, metrics, job id and usage; a per-record scores CSV; the trained weights). Write the device name, date and calibration context in your notes, because hardware results vary from day to day.
+\end{enumerate}
+
+\begin{selfcheck}
+\begin{enumerate}[label=VII.\arabic*]
+\item Why do our 84 logical CNOTs become many more two-qubit gates on a real chip?
+\item How many CX gates does one SWAP cost?
+\item What does a dry run use instead of a real device, and why is it useful?
+\item Why must the threshold be recomputed from hardware validation scores?
+\item With heavy noise, the trash fidelity tends to which value, and why?
+\item Where is the IBM API key stored, and where must it never be stored?
+\item Measured $P(0)=0.80$ with $M=\begin{pmatrix}0.97&0.05\\0.03&0.95\end{pmatrix}$. What is the mitigated $P(0)$?
+\end{enumerate}
+\end{selfcheck}
+
+\begin{answers}[Answers to Part VII]
+\begin{enumerate}[label=VII.\arabic*]
+\item Full entanglement needs CNOTs between non-neighbouring qubits; the transpiler inserts SWAPs (3 CX each), and CX itself is rewritten into native gates.
+\item Three.
+\item A fake backend (layout, gate set and noise of a real device) simulated locally with Qiskit Aer; it checks the pipeline and previews gate counts and noise for free.
+\item Hardware noise shifts all scores upward; a noiseless threshold would flag almost everything.
+\item $1/16=0.0625$: four random trash bits read $0000$ with probability $1/16$.
+\item In the user's \code{.qiskit} folder via \code{save_account}; never in project files, code, git, chat or screenshots.
+\item $(0.95\cdot0.80-0.05\cdot0.20)/0.92=(0.76-0.01)/0.92\approx0.815$.
+\end{enumerate}
+\end{answers}
+
+\clearpage
+% =====================================================================
+\part{Research and Writing}
+% =====================================================================
+
+\section{How the paper is structured (IEEE Access style)}
+Our draft is in \code{paper/paper.tex} (IEEEtran journal layout) with sections in \code{paper/sections/} and references in \code{paper/references.bib}. IEEE Access is a broad, open-access, peer-reviewed journal; it charges an article processing fee, so check the current amount and whether the university supports it before submitting. For submission the text is moved into the official IEEE Access template. Check the current author guidelines for limits (abstract length, keywords, graphical abstract, biographies and photos).
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.2cm}p{11.8cm}@{}}
+\toprule
+Section & What it must do \\
+\midrule
+Title & Say what is new in a few words (ours: QCF + parameter-efficient QAE + unsupervised NIDS). \\
+Abstract & One paragraph: problem, method, setup, key numbers (from \code{numbers.tex}), main conclusion. \\
+Index terms & 6--10 keywords. \\
+Introduction & Motivation (IDS, anomaly detection, QML, NISQ), the gaps, numbered contributions, paper outline. \\
+Related work & Classical anomaly IDS; QML and QAEs; quantum anomaly detection; a comparison table. \\
+Proposed method & Pipeline figure; preprocessing; encoding; ansatz; cost; score; QCF; threshold; simulator and its verification. \\
+Experimental setup & Dataset and splits, protocol, every hyper-parameter, metrics, ablation and noise settings (\code{sections/setup.tex}). \\
+Results & E1--E4 tables and figures, each with one clear message. \\
+Discussion & Why it works, where it fails, limitations, threats to validity. \\
+Conclusion & Answer the research question; future work. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{idea}{Writing rules that make reviewers happy}
+\begin{itemize}
+\item Every claim is backed by a number, a figure or a citation. Every number comes from \code{numbers.tex}.
+\item Report mean $\pm$ std; do not call a difference smaller than the std an improvement.
+\item State limitations yourself before a reviewer does (simulation, 8 qubits, old dataset, no advantage claim).
+\item Describe the method so precisely that someone could re-implement it without our code.
+\item Short sentences, active voice, consistent names (always ``QCF'', never sometimes ``hybrid fusion'').
+\end{itemize}
+\end{idea}
+
+\section{Responding to reviewers}
+After submission you receive reviews with a decision (accept, minor revision, major revision, reject). For a revision you submit a revised paper plus a \textbf{response letter}.
+\begin{enumerate}
+\item Thank the reviewers briefly, once.
+\item Copy each comment verbatim, numbered (R1.1, R1.2, \dots), followed by your response and \emph{exactly what changed and where} (section, page, line).
+\item Be polite and factual even when a reviewer is wrong; explain with evidence, and still improve the text so the misunderstanding cannot happen again.
+\item If they ask for an extra experiment and it is feasible, do it (our code makes most of them a settings change). If not feasible, explain why and discuss it as a limitation.
+\item Highlight changes in the revised manuscript (e.g.\ in blue).
+\end{enumerate}
+
+\begin{example}{a response entry}
+\textbf{R2.3:} \emph{``The quantum model is simulated; claims about hardware are speculative.''}\\
+\textbf{Response:} We agree that our main results are simulated, and we do not claim hardware performance or quantum advantage. To quantify hardware effects we (i) simulated depolarizing gate noise at realistic error rates and finite shots (Section V-D), and (ii) ran the trained detector on [device] with [shots] shots (new Section V-E, Table VII). We added this limitation explicitly to Section VI (page 9, lines 12--20).
+\end{example}
+
+Likely reviewer questions for our paper: Why PCA to 8, and how much variance is kept? Why angle encoding? Is the comparison fair (same features)? Are differences statistically significant? Why NSL-KDD and not a modern dataset? How was $\alpha$ chosen? Is the simulator correct? What happens on hardware? Prepare answers using Parts II--VII and the Q\&A in \code{docs/Project_Guide.tex}.
+
+\section{How to present the project}
+A 10--15 minute talk, one message per slide:
+\begin{enumerate}
+\item Title, team, guide.
+\item Problem: attacks evolve; signature IDS miss new ones; anomaly detection on normal traffic only.
+\item Why quantum: compact models in a $2^n$-dimensional space; NISQ constraints; honest framing (no advantage claim).
+\item Data: NSL-KDD, KDDTest+ and KDDTest-21, families.
+\item Pipeline figure (Section~``The full pipeline'' in Part VI).
+\item QAE intuition: suitcase analogy; trash qubits; score $=1-F$.
+\item QCF in three steps (z-scores on normal validation, average, threshold).
+\item Fair protocol: same features, same samples, same threshold, 5 seeds.
+\item Main results table and ROC figure (numbers from the result files).
+\item Per-family detection and fusion partners.
+\item Ablation and noise/shots; hardware run if done.
+\item Limitations and future work.
+\item Conclusion: three take-home messages.
+\end{enumerate}
+Tips: rehearse with a timer; every team member should be able to present every slide; keep one backup slide per likely question (simulator verification, threshold choice, PCA variance, related work table); never read the slides aloud.
+
+\section{Future work, ranked by effort}
+\begin{center}\small
+\begin{longtable}{@{}p{1.5cm}p{6.5cm}p{7.0cm}@{}}
+\toprule
+Effort & Idea & Why / how \\
+\midrule\endhead
+Low & Run the hardware dry run and a small real run & Uses existing script; adds real-hardware evidence to the paper. \\
+Low & Statistical tests across seeds & Paired Wilcoxon signed-rank or bootstrap confidence intervals of AUC differences (e.g.\ QCF vs AE) using \code{e1_main_runs.csv}. \\
+Low & More seeds (10) & Edit \code{SEEDS}; tighter error bars. \\
+Low & Threshold sensitivity & Report results at the 90th and 99th percentiles (\code{THRESH_PCT}). \\
+Low & Add LOF / k-means distance baselines & Section ``How to add a new detector''. \\
+Medium & Modern dataset (UNSW-NB15, CIC-IDS2017, CIC IoT 2023) & Section~\ref{sec:newdataset}; the strongest answer to ``NSL-KDD is old''. \\
+Medium & Hardware-aware ansatz (linear/circular entanglement) & Far fewer SWAPs; compare AUC in simulation vs logical CX count; then run on hardware. \\
+Medium & Error mitigation study on hardware & Compare plain, DD, twirling, readout mitigation within the QPU budget. \\
+Medium & Local cost function & Measure each trash qubit separately (average single-qubit fidelities); known to reduce barren-plateau risk. \\
+Medium & Learned fusion weight on validation data & Choose $\alpha$ without labels, e.g.\ by score correlation or by maximising separation on a held-out normal set. \\
+High & Data re-uploading or ZZ feature maps & More expressive encoding; needs new simulator paths and verification. \\
+High & Quantum kernel one-class SVM & Fidelity kernel between encoded states; compare with QAE. \\
+High & More qubits (12--16) & Keep more PCA variance; needs a more memory-efficient simulator (tensor networks / GPU). \\
+High & Noise-aware training & Train with the noisy simulator so the model adapts to hardware noise. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\begin{selfcheck}
+\begin{enumerate}[label=VIII.\arabic*]
+\item Where should every number in the paper come from?
+\item What three things must each entry of a response letter contain?
+\item Name one low-effort and one high-effort extension, and the file you would change for the low-effort one.
+\end{enumerate}
+\end{selfcheck}
+\begin{answers}[Answers to Part VIII]
+\begin{enumerate}[label=VIII.\arabic*]
+\item From \code{results/numbers.tex} (generated by \code{figures.py}) or the result CSVs, never typed by hand.
+\item The verbatim comment (numbered), the response, and exactly what changed and where.
+\item E.g.\ more seeds (\code{SEEDS} in \code{experiments.py}); quantum-kernel OC-SVM or noise-aware training.
+\end{enumerate}
+\end{answers}
+
+\clearpage
+% =====================================================================
+\appendix
+\part*{Appendices}
+\addcontentsline{toc}{part}{Appendices}
+
+\section{Glossary}
+{\small
+\begin{longtable}{@{}p{3.8cm}p{11.2cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule\endhead
+Accuracy & Fraction of all decisions that are correct; misleading on imbalanced data. \\
+Activation function & Non-linear function in a neuron (tanh, ReLU, sigmoid). \\
+Adam & Adaptive gradient-descent optimiser with momentum; used for all our models. \\
+Aer & Qiskit's high-performance simulator package (\code{qiskit-aer}), incl.\ noisy density-matrix simulation. \\
+Amplitude & Number multiplying a basis state; its squared magnitude is a probability. \\
+Amplitude encoding & Storing $2^n$ normalised numbers in the amplitudes of $n$ qubits. \\
+Ancilla & Helper qubit used inside a circuit, e.g.\ in the SWAP test. \\
+Angle encoding & Storing one feature as the rotation angle of one qubit ($\RY(x_i)$). \\
+Anomaly score & Number that is higher for more unusual records. \\
+Ansatz & Fixed shape of a trainable circuit (ours: RealAmplitudes-style). \\
+AUC (ROC-AUC) & Area under the ROC curve; probability an attack outranks a normal record. \\
+Autoencoder & Network trained to reproduce its input through a bottleneck. \\
+Backend & A device or simulator that executes circuits. \\
+Backpropagation & Efficient chain-rule computation of all gradients in a network. \\
+Barren plateau & Exponentially vanishing gradients in deep random circuits. \\
+Batch (mini-batch) & Subset of training data used for one update step. \\
+Bell state & Maximally entangled two-qubit state, e.g.\ $(\ket{00}+\ket{11})/\sqrt2$. \\
+Bloch sphere & Sphere picture of all single-qubit states. \\
+Born rule & Measurement probability $=$ squared magnitude of the amplitude. \\
+Bottleneck / latent & Narrow middle representation of an autoencoder; latent qubits in the QAE. \\
+CIA triad & Confidentiality, integrity, availability. \\
+CNOT (CX) & Two-qubit gate flipping the target when the control is 1. \\
+Confusion matrix & Table of TP, FP, FN, TN. \\
+Connection & Whole conversation between two endpoints; one NSL-KDD row. \\
+Covariance matrix & Matrix of variances and covariances of features; PCA diagonalises it. \\
+Data leakage & Test information influencing training or decisions. \\
+Decoherence & Loss of quantum information to the environment ($T_1$, $T_2$). \\
+Density matrix & Matrix $\rho$ describing pure or mixed (noisy) quantum states. \\
+Depolarizing channel & Noise model: with probability $\lambda$ replace the state by random noise. \\
+Depth & Number of parallel gate layers in a circuit. \\
+Difficulty & NSL-KDD column: how many of 21 learners classified the record correctly. \\
+DoS & Denial of Service: attacks on availability (neptune, smurf). \\
+Dynamical decoupling & Pulse sequences on idle qubits that cancel slow noise. \\
+Eigenvector / eigenvalue & $C\mathbf v=\lambda\mathbf v$; PCA directions and their variances. \\
+Entanglement & Correlation between qubits that no product state can describe. \\
+Epoch & One pass over the training data. \\
+Error mitigation & Techniques reducing noise effects on estimates without full error correction. \\
+F1 score & Harmonic mean of precision and recall. \\
+False negative / positive & Missed attack / false alarm. \\
+Feature & One input column of a record. \\
+Feature map & Circuit that encodes classical data into a quantum state. \\
+Fidelity & Overlap of two states; ours: probability that trash qubits read $0\dots0$. \\
+Flag (NSL-KDD) & Connection status code (SF, S0, REJ, \dots). \\
+Fusion (QCF) & Averaging z-scored quantum and classical anomaly scores. \\
+Gate & Unitary operation on qubits. \\
+Gradient descent & Iteratively stepping parameters opposite to the gradient. \\
+Hadamard (H) & Gate creating equal superpositions. \\
+Heavy-hex & IBM chip layout where each qubit has at most 3 neighbours. \\
+Hybrid algorithm & Quantum circuit trained by a classical optimiser. \\
+IDS / NIDS / HIDS & Intrusion detection system / network-based / host-based. \\
+Isolation Forest & Detector scoring how quickly random splits isolate a point. \\
+ISA circuit & Circuit expressed in a device's native gates and connectivity. \\
+KDDTest+ / KDDTest-21 & NSL-KDD test set / its harder subset. \\
+Learning rate & Step size of gradient descent. \\
+Little-endian & Qiskit convention: qubit 0 is the rightmost (least significant) bit. \\
+Loss / cost & Number the training minimises (MSE; $1-$ mean fidelity). \\
+MSE & Mean squared error. \\
+NISQ & Noisy Intermediate-Scale Quantum era. \\
+NSL-KDD & De-duplicated version of KDD Cup 99, our dataset. \\
+One-Class SVM & Detector that draws a boundary around normal data. \\
+One-hot encoding & One 0/1 column per category value. \\
+Overfitting & Memorising training data instead of learning general patterns. \\
+Packet & Small unit of network data with header and payload. \\
+Parameter-shift rule & Exact gradient of a circuit from two shifted evaluations. \\
+Pauli operators & $I,X,Y,Z$; used to model random errors. \\
+PCA & Principal component analysis: projection on top-variance directions. \\
+Port & Number identifying a service on a host. \\
+Precision & Fraction of alarms that are real attacks. \\
+Probe & Scanning/surveillance attacks (portsweep, satan, nmap). \\
+PR-AUC (AP) & Area under the precision--recall curve (average precision). \\
+QAE & Quantum autoencoder. \\
+QCF / QCF-Lite & Our fusions: QAE + Classical AE / QAE + Tiny AE. \\
+QPU & Quantum processing unit (the real chip). \\
+Qiskit & IBM's open-source quantum SDK in Python. \\
+Qubit & Two-level quantum system; basic unit of quantum information. \\
+R2L & Remote-to-local attacks (guess\_passwd, warezclient). \\
+RealAmplitudes & Qiskit ansatz of $\RY$ layers and CNOTs; real amplitudes only. \\
+Recall (detection rate, TPR) & Fraction of attacks detected. \\
+Reconstruction error & Difference between autoencoder input and output. \\
+ROC curve & TPR vs FPR over all thresholds. \\
+$\RY(\theta)$ & Rotation of a qubit about the $y$-axis by $\theta$. \\
+Sampler / Estimator & Qiskit Runtime primitives returning bitstrings / expectation values. \\
+Seed & Number fixing randomness for reproducibility. \\
+Shots & Repetitions of a circuit to estimate probabilities. \\
+SOC & Security Operations Centre handling alerts. \\
+Standardisation (z-score) & $(x-\mu)/\sigma$. \\
+Statevector & Full list of $2^n$ amplitudes. \\
+Superposition & Linear combination of basis states. \\
+SWAP gate & Exchanges two qubits' states; costs 3 CNOTs. \\
+SWAP test & Circuit estimating the overlap of two states. \\
+TCP / UDP / ICMP & Reliable connection protocol / connectionless datagrams / control messages. \\
+Tensor product & Combines states of separate systems ($\otimes$). \\
+Threshold & Score above which an alarm is raised (95th percentile of normal validation). \\
+Tiny AE & $8\to4\to8$ autoencoder with 76 parameters, same budget as the QAE. \\
+Transpilation & Rewriting a circuit for a device (layout, routing, native gates). \\
+Trash qubits & Qubits that should end in $\ket0$ for compressible (normal) inputs. \\
+U2R & User-to-root attacks (buffer\_overflow, rootkit). \\
+Unitary & Matrix with $U^\dagger U=I$; every gate is unitary (reversible). \\
+Unsupervised / one-class & Learning without labels / from one class only. \\
+Validation set & Data for decisions (threshold, z-statistics), not training or testing. \\
+Variational algorithm & Optimise circuit parameters with a classical loop. \\
+Zero-day attack & Attack never seen before, with no signature yet. \\
+ZNE & Zero-noise extrapolation, an error-mitigation method. \\
+\bottomrule
+\end{longtable}}
+
+\section{Math cheat-sheet}
+\begin{center}\small
+\begin{tabular}{@{}p{4.2cm}p{10.8cm}@{}}
+\toprule
+Topic & Formula \\
+\midrule
+Standardisation & $z=(x-\mu)/\sigma$ \\
+Log transform & $x\mapsto\log(1+x)$ \\
+Covariance & $C=\frac1{N-1}X^\top X$ (centred $X$); PCA: $C\mathbf v_i=\lambda_i\mathbf v_i$ \\
+Explained variance & $\sum_{i\le k}\lambda_i/\sum_i\lambda_i$ \\
+Angle map & $a=\pi\,\mathrm{clip}((p-\ell)/(h-\ell),0,1)$ \\
+Linear layer & $\mathbf y=\phi(W\mathbf x+\mathbf b)$, params $d_{in}d_{out}+d_{out}$ \\
+MSE & $\frac1d\|\hat{\mathbf x}-\mathbf x\|^2$ \\
+Gradient descent & $\theta\leftarrow\theta-\eta\nabla L$ \\
+Metrics & Prec $=\frac{TP}{TP+FP}$, Rec $=\frac{TP}{TP+FN}$, FPR $=\frac{FP}{FP+TN}$, $F_1=\frac{2PR}{P+R}$ \\
+AUC & $P(s_{\text{attack}}>s_{\text{normal}})$ \\
+QCF & $s=\alpha\frac{s_Q-\mu_Q}{\sigma_Q}+(1-\alpha)\frac{s_C-\mu_C}{\sigma_C}$, $\alpha=0.5$ \\
+Qubit state & $\alpha\ket0+\beta\ket1$, $|\alpha|^2+|\beta|^2=1$ \\
+$\RY$ & $\begin{pmatrix}\cos\frac\theta2&-\sin\frac\theta2\\\sin\frac\theta2&\cos\frac\theta2\end{pmatrix}$; $\RY(\theta)\ket0$: $P(1)=\sin^2\frac\theta2$ \\
+$X,Z,H$ & $\begin{pmatrix}0&1\\1&0\end{pmatrix}$, $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$, $\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ \\
+Qiskit index & $i=\sum_k q_k2^k$; label $\ket{q_{n-1}\dots q_0}$ \\
+CNOT & $\ket{c,t}\to\ket{c,t\oplus c}$ \\
+Ansatz size & params $n(L+1)$; CX $L\binom n2$ \\
+QAE score & $1-F$, $F=P(\text{trash}=0\dots0)$; cost $1-\overline F$ \\
+Depolarizing & $\rho\to(1-\lambda)\rho+\lambda\,I/2^k\otimes\mathrm{Tr}_k\rho$ \\
+Shot noise & SE $=\sqrt{F(1-F)/S}$ \\
+Parameter shift & $\partial_\theta f=\frac12[f(\theta+\frac\pi2)-f(\theta-\frac\pi2)]$ \\
+SWAP test & $P(0)=\frac{1+|\braket ab|^2}2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{References with one-line summaries}
+\begin{enumerate}[label={[\arabic*]},itemsep=3pt]
+\item V.~Chandola, A.~Banerjee, V.~Kumar, ``Anomaly detection: A survey,'' \emph{ACM Computing Surveys}, 2009. -- The standard taxonomy of anomaly-detection techniques.
+\item M.~Tavallaee \emph{et al.}, ``A detailed analysis of the KDD CUP 99 data set,'' CISDA 2009. -- Exposes KDD99's redundancy and introduces NSL-KDD and KDDTest-21.
+\item J.~Preskill, ``Quantum computing in the NISQ era and beyond,'' \emph{Quantum}, 2018. -- Defines the NISQ era and its limits.
+\item M.~Cerezo \emph{et al.}, ``Variational quantum algorithms,'' \emph{Nature Reviews Physics}, 2021. -- Review of hybrid quantum--classical training.
+\item J.~Romero, J.~P.~Olson, A.~Aspuru-Guzik, ``Quantum autoencoders for efficient compression of quantum data,'' \emph{Quantum Sci.\ Technol.}, 2017. -- Introduces the QAE and trash-qubit objective.
+\item V.~Havl\'i\v{c}ek \emph{et al.}, ``Supervised learning with quantum-enhanced feature spaces,'' \emph{Nature}, 2019. -- Quantum feature maps and kernels.
+\item K.~Kottmann \emph{et al.}, ``Variational quantum anomaly detection,'' \emph{Phys.\ Rev.\ Research}, 2021. -- Trash cost as anomaly score, demonstrated on IBM hardware.
+\item A.~Sakhnenko \emph{et al.}, ``Hybrid classical-quantum autoencoder for anomaly detection,'' \emph{Quantum Mach.\ Intell.}, 2022. -- PQC inside a classical AE bottleneck.
+\item V.~S.~Ngairangbam, M.~Spannowsky, M.~Takeuchi, ``Anomaly detection in high-energy physics using a quantum autoencoder,'' \emph{Phys.\ Rev.\ D}, 2022. -- QAE comparable to classical AE with fewer samples.
+\item M.~Hdaib, S.~Rajasegarar, L.~Pan, ``Quantum deep learning-based anomaly detection for enhanced network security,'' \emph{Quantum Mach.\ Intell.}, 2024. -- QAE plus quantum one-class classifiers on network data; closest to us.
+\item N.~Bhosale \emph{et al.}, ``Quantum-assisted variational deep learning for efficient anomaly detection in secure cyber-physical system infrastructures,'' \emph{IJACSA}, 2025. -- VAE latent passed through a PQC.
+\item M.~Schuld, N.~Killoran, ``Quantum machine learning in feature Hilbert spaces,'' \emph{PRL}, 2019. -- Encoding as a feature map into Hilbert space.
+\item M.~Benedetti \emph{et al.}, ``Parameterized quantum circuits as machine learning models,'' \emph{Quantum Sci.\ Technol.}, 2019. -- Review of PQCs as models.
+\item J.~R.~McClean \emph{et al.}, ``Barren plateaus in quantum neural network training landscapes,'' \emph{Nature Comm.}, 2018. -- Vanishing gradients in deep random circuits.
+\item A.~Abbas \emph{et al.}, ``The power of quantum neural networks,'' \emph{Nature Comput.\ Sci.}, 2021. -- Effective dimension of quantum neural networks.
+\item A.~P\'erez-Salinas \emph{et al.}, ``Data re-uploading for a universal quantum classifier,'' \emph{Quantum}, 2020. -- Repeated encoding increases expressivity.
+\item F.~T.~Liu, K.~M.~Ting, Z.-H.~Zhou, ``Isolation forest,'' ICDM 2008. -- Anomalies isolate with few random splits.
+\item B.~Sch\"olkopf \emph{et al.}, ``Estimating the support of a high-dimensional distribution,'' \emph{Neural Computation}, 2001. -- The One-Class SVM.
+\item Y.~Mirsky \emph{et al.}, ``Kitsune: An ensemble of autoencoders for online network intrusion detection,'' NDSS 2018. -- AE ensembles for NIDS.
+\item M.~Sakurada, T.~Yairi, ``Anomaly detection using autoencoders with nonlinear dimensionality reduction,'' MLSDA 2014. -- Reconstruction error as anomaly score.
+\item D.~P.~Kingma, M.~Welling, ``Auto-encoding variational Bayes,'' ICLR 2014. -- Variational autoencoders.
+\item D.~P.~Kingma, J.~Ba, ``Adam: A method for stochastic optimization,'' ICLR 2015. -- The Adam optimiser.
+\item N.~Moustafa, J.~Slay, ``UNSW-NB15,'' MilCIS 2015. -- Modern NIDS dataset.
+\item I.~Sharafaldin \emph{et al.}, ``Toward generating a new intrusion detection dataset\dots,'' ICISSP 2018. -- CIC-IDS2017.
+\item A.~Javadi-Abhari \emph{et al.}, ``Quantum computing with Qiskit,'' arXiv:2405.08810, 2024. -- The Qiskit SDK.
+\item F.~Pedregosa \emph{et al.}, ``Scikit-learn,'' JMLR 2011. -- Library for PCA, OC-SVM, IForest, metrics.
+\item A.~Paszke \emph{et al.}, ``PyTorch,'' NeurIPS 2019. -- Library for our AEs and the simulator.
+\end{enumerate}
+Full BibTeX entries are in \code{paper/references.bib}.
+
+\section{A 7-day learning plan for a new team member}\label{app:plan}
+\begin{center}\small
+\begin{longtable}{@{}p{1.3cm}p{6.4cm}p{7.3cm}@{}}
+\toprule
+Day & Read / do & Goal (you can\dots) \\
+\midrule\endhead
+1 & Part I; open \code{data/KDDTrain+.txt} in a text editor and find a neptune, a smurf and a normal row. & explain packet, connection, port, TCP flags, the four attack families, FP/FN. \\
+2 & Part II; run \code{python -c "import sys; sys.path.insert(0,'src'); from data import load_dataset; d=load_dataset(); print(d['X_normal_pool'].shape)"}. & explain all 4 feature groups, KDDTest-21, why 76 features. \\
+3 & Part III; redo the PCA, ROC/AUC and fusion examples by hand; load \code{seed0_scores.npz} and compute one AUC with scikit-learn. & explain one-class learning, leakage, AE, metrics, the 95th-percentile rule, QCF. \\
+4 & Part IV; redo every worked example; build the Bell circuit in Qiskit and print its \code{Statevector}. & compute gate actions, use little-endian ordering, explain noise and shots. \\
+5 & Part V; redo Toy A and Toy B; print \code{build_qae_circuit(4, 1)[0]}. & explain the QAE, trash fidelity, SWAP test, related work. \\
+6 & Part VI; run \code{python src/run_all.py --quick}; read each source file next to its walkthrough; load \code{e1_main_summary.csv}. & find any setting in the code, read every results file, explain the verification. \\
+7 & Parts VII--VIII; run the hardware dry run; read the paper draft; do all ``Check your understanding'' boxes again. & present the project in 10 minutes and answer the likely questions. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\begin{idea}{You are ready when\dots}
+you can explain, without notes, (1) why we train on normal traffic only, (2) how a record becomes 8 angles, (3) why $1-F$ of the trash qubits is an anomaly score, (4) how QCF works and why it needs no labels, (5) why the comparison is fair, (6) what we do not claim, and (7) how to re-run everything and where each number comes from.
+\end{idea}
+
+\end{document}

@@ -1,0 +1,25 @@
+{
+  "n_train_total": 125973,
+  "n_train_normal": 67343,
+  "n_test": 22544,
+  "n_test_attacks": 12833,
+  "n_test21": 11850,
+  "n_test21_attacks": 9698,
+  "n_features_after_encoding": 76,
+  "test_categories": {
+    "Normal": 9711,
+    "DoS": 7460,
+    "R2L": 2752,
+    "Probe": 2421,
+    "U2R": 200
+  },
+  "test21_categories": {
+    "DoS": 4344,
+    "R2L": 2752,
+    "Probe": 2402,
+    "Normal": 2152,
+    "U2R": 200
+  },
+  "total_runtime_min": 30.087242813905082,
+  "pca8_explained_variance": 0.6073892277731496
+}

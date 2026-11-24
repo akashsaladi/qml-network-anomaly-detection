@@ -1,0 +1,71 @@
+{
+  "backend": "fake_brisbane",
+  "dry_run": true,
+  "job_id": "2ededb95-415f-4a98-9810-06f312b9c042",
+  "timestamp": "20261124_202319",
+  "n_test_records": 60,
+  "n_val_records": 40,
+  "shots": 1000,
+  "total_shots": 100000,
+  "per_record_circuits": false,
+  "dynamical_decoupling": false,
+  "twirling": false,
+  "model": {
+    "n_qubits": 8,
+    "n_trash": 4,
+    "reps": 3,
+    "seed": 0
+  },
+  "transpiled": {
+    "two_qubit_gates": 243,
+    "two_qubit_gate_types": [
+      "ecr"
+    ],
+    "depth": 561,
+    "two_qubit_depth": 132,
+    "ops": {
+      "rz": 858,
+      "sx": 582,
+      "ecr": 243,
+      "x": 16,
+      "measure": 4,
+      "barrier": 1
+    },
+    "logical_cx": 84,
+    "extra_two_qubit_gates_vs_logical": 159,
+    "approx_swaps_inserted": 53.0,
+    "physical_qubits": [
+      11,
+      12,
+      17,
+      29,
+      31,
+      30,
+      36,
+      32
+    ],
+    "transpile_seconds": 0.3
+  },
+  "ideal_noiseless": {
+    "AUC": 0.82,
+    "F1": 0.5581395348837209,
+    "Precision": 0.9230769230769231,
+    "Recall": 0.4,
+    "threshold": 0.5155041665496664
+  },
+  "hardware": {
+    "AUC": 0.8211111111111112,
+    "F1": 0.5,
+    "Precision": 1.0,
+    "Recall": 0.3333333333333333,
+    "threshold": 0.7979499999999998
+  },
+  "pearson_ideal_vs_hardware_fidelity": 0.9751141377785415,
+  "mean_fidelity": {
+    "ideal": 0.7740728909380605,
+    "hardware": 0.29482
+  },
+  "job_wall_seconds": 83.4,
+  "qpu_usage": {},
+  "total_script_seconds": 369.1
+}

@@ -1,0 +1,93 @@
+% Presentation script (who says what, slide by slide).  Build: latexmk -pdf Presentation_Script.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern,xcolor,enumitem,tcolorbox,booktabs}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\input{../results/numbers.tex}
+\newtcolorbox{slide}[2]{colback=gray!4,colframe=gray!50!black,title={Slide #1 \quad|\quad #2},fonttitle=\bfseries}
+\newcommand{\speaker}[1]{\textcolor{blue!60!black}{\textbf{[#1]}}\ }
+\newcommand{\tip}[1]{\par\textit{\small\textcolor{gray!70!black}{Tip: #1}}}
+
+\title{\textbf{Final Presentation Script}\\\large Quantum Machine Learning-Based Anomaly Detection for Network Security}
+\author{Speakers: \textbf{A} = Harsha Siva Akash Saladi \quad \textbf{B} = Devi Sree Honne \quad \textbf{C} = Tanishka Korupalli}
+\date{Target length: about 12 minutes + questions \quad|\quad Slides: \texttt{docs/Slides.pdf}}
+
+\begin{document}
+\maketitle
+
+\textbf{Split:} A opens and explains the quantum part and the conclusion; B explains data, baselines and main results; C explains fusion, noise and future work. Each person should still be able to answer any question (see the Project Guide, Section ``Likely questions'').
+
+
+\begin{slide}{1}{Title}
+\speaker{A} Good morning. We are Harsha, Devi Sree and Tanishka, and our UROP project, under the guidance of Dr.\ Mohammad Abdussami, is ``Quantum Machine Learning-Based Anomaly Detection for Network Security''. In short: can a small quantum circuit help detect cyberattacks in network traffic, and can it survive the noise of today's quantum computers?
+\tip{Speak slowly. About 20 seconds.}
+\end{slide}
+
+\begin{slide}{2}{The problem}
+\speaker{A} Networks carry huge amounts of traffic, and a few connections are attacks: floods, scans, password guessing, privilege escalation. Signature-based systems only catch attacks they already know. Anomaly detection learns what \emph{normal} traffic looks like and flags anything unusual, so it can catch new attacks without needing attack labels. Our question was whether a small quantum model can do this on today's noisy quantum hardware.
+\end{slide}
+
+\begin{slide}{3}{Background}
+\speaker{A} An autoencoder is an hourglass-shaped network. It compresses a record and rebuilds it. Trained only on normal traffic, it rebuilds attacks badly, so the rebuild error becomes the alarm score. A quantum autoencoder does the same with qubits. We load the record into qubits as rotation angles, and a trainable circuit pushes the information into some ``latent'' qubits. The remaining ``trash'' qubits should return to zero. For normal traffic they do; for attacks they don't. One minus the probability of reading all zeros is our anomaly score. Today's machines are noisy and small, so the model must be small and noise-tolerant.
+\end{slide}
+
+\begin{slide}{4}{Gaps}
+\speaker{A} We found four gaps in earlier work. Quantum and classical models were often compared on different inputs. Results came from single runs. Hardware noise was rarely tested. And nobody had proposed a label-free way to combine quantum and classical scores.
+\end{slide}
+
+\begin{slide}{5}{Contributions}
+\speaker{A} We make five contributions. First, an 8-qubit quantum autoencoder with only 32 trainable numbers. Second, a new fusion rule, QCF. Third, a strictly fair benchmark over five seeds and two test sets. Fourth, a study of noise, shots and a real IBM device model. Fifth, a fast simulator verified against IBM's Qiskit. Devi Sree will now explain the pipeline and data.
+\end{slide}
+
+\begin{slide}{6}{Pipeline}
+\speaker{B} We use NSL-KDD, the standard cleaned intrusion dataset. Each connection has 41 fields. We one-hot encode the text fields, log-scale and standardise the numbers, and compress everything to 8 numbers with PCA, one per qubit. The top branch is the quantum autoencoder and the bottom branch a classical autoencoder; both see exactly the same 8 numbers. Our fusion combines the two scores. Everything is trained on normal traffic only.
+\end{slide}
+
+\begin{slide}{7}{The circuit}
+\speaker{A} This is the circuit drawn by Qiskit, shown for 4 qubits so it is readable. The first column loads the data as rotations. After that come trainable rotations and CNOT gates that entangle the qubits. We use only two gate types, which current IBM machines support well. The real model has 8 qubits, 32 parameters and 84 CNOTs.
+\end{slide}
+
+\begin{slide}{8}{QCF fusion}
+\speaker{C} The quantum score is a probability; the classical score is a reconstruction error. They live on different scales. QCF fixes this in three steps. On normal validation traffic, we measure each score's average and spread. We convert each score to a z-score. Then we average the two. No attack labels are used, so it stays unsupervised.
+\end{slide}
+
+\begin{slide}{9}{Setup}
+\speaker{B} For each of five seeds we take 5,000 normal training records and 5,000 normal validation records. We test on KDDTest+, 22,544 records with 17 attack types never seen in training, and on the harder KDDTest-21. Baselines are a classical autoencoder, a tiny autoencoder of the same size as the quantum model, a One-Class SVM and an Isolation Forest. Every model uses the same threshold rule: the 95th percentile of normal scores.
+\end{slide}
+
+\begin{slide}{10}{Main results}
+\speaker{B} The quantum autoencoder reaches an AUC of \QAEAucP{}; 0.5 would be guessing. It raises a false alarm on only \QAEFpr{} percent of normal traffic. Our fusion lifts it to \QCFAucP{} and its F1 from \QAEFoneP{} to \QCFFoneP. To be honest, the classical autoencoder alone is still best at \AEAucP{}. So we do not claim quantum advantage. We show exactly where the quantum model stands, under a fair comparison.
+\tip{If asked ``so why quantum?'', go to Q1 in the Project Guide.}
+\end{slide}
+
+\begin{slide}{11}{ROC curves}
+\speaker{B} These ROC curves show the same story for every possible threshold. The green fusion curve sits close to the classical models and well above the quantum model alone. The right plot is the hard test set, where every model drops. Tanishka will now show our most important finding.
+\end{slide}
+
+\begin{slide}{12}{Noise robustness}
+\speaker{C} Real quantum computers make errors on every gate. We simulated this. As the error rate grows to 2 percent per CNOT, the quantum model alone drops from \NoiseZeroQAE{} to \NoiseTwentyQAE{} AUC. Our fusion stays almost flat, from \NoiseZeroQCF{} to \NoiseTwentyQCF. On the right, even 50 measurement shots per record are enough. So fusion is what makes a quantum detector practical on noisy hardware.
+\end{slide}
+
+\begin{slide}{13}{Qubits, depth and partners}
+\speaker{C} On the left: more qubits help a lot, from \AblNA{} with 4 qubits to \AblNC{} with 8, but more layers help little, so shallow circuits are enough. On the right: fusion always moves the result towards the better of the two detectors, but not above it. That is also why we make no advantage claim.
+\end{slide}
+
+\begin{slide}{14}{Towards real hardware}
+\speaker{C} We compiled the trained circuit for IBM's 127-qubit Brisbane processor. Because of the chip's wiring, 84 CNOTs became 243 two-qubit gates. With IBM's calibrated noise model the AUC was unchanged, 0.820 versus 0.821, on a small 60-record test. Our script is ready to run on the free IBM plan.
+\end{slide}
+
+\begin{slide}{15}{Conclusion}
+\speaker{A} To conclude: we built and fairly evaluated a 32-parameter quantum intrusion detector. We proposed a label-free fusion that improves it and keeps it stable under hardware noise. We report honestly that classical autoencoders remain stronger on clean data. All code is reproducible and verified against Qiskit, and we have prepared a paper in IEEE Access format.
+\end{slide}
+
+\begin{slide}{16}{Future work}
+\speaker{C} Next, we will run on real IBM hardware with error mitigation, test newer datasets such as UNSW-NB15 and CIC-IDS2017, try richer quantum encodings, and submit the paper.
+\end{slide}
+
+\begin{slide}{17}{Thank you}
+\speaker{A} Thank you. We are happy to take questions.
+\tip{Any of the three can answer. Use the ``Likely questions'' section of the Project Guide. If unsure, say: ``That is a good point; we noted it as a limitation and future work.''}
+\end{slide}
+
+
+\end{document}

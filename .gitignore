@@ -1,0 +1,41 @@
+# ---- Kept locally only (not part of the GitHub repository) ----
+# research paper (IEEE Access manuscript)
+paper/
+# UROP report (contains the manuscript text)
+report/
+# earlier status report
+status_report/
+# local copy of all final PDFs, including the paper
+deliverables/
+
+# ---- Dataset: download it instead (see README) ----
+data/*.txt
+
+# ---- Python ----
+__pycache__/
+*.pyc
+
+# ---- Logs ----
+results/log_*.txt
+results/hardware/dryrun_log.txt
+
+# ---- LaTeX build files ----
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.nav
+*.snm
+*.bbl
+*.blg
+*.lof
+*.lot
+*.synctex.gz
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

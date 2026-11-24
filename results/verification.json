@@ -1,0 +1,30 @@
+{
+  "noiseless_n4_reps3_max_abs_diff": 5.551115123125783e-17,
+  "fastpath_n4_reps3_max_abs_diff": 8.326672684688674e-17,
+  "noisy_n4_max_abs_diff": 1.942890293094024e-15,
+  "trajectory_4000_vs_aer_max_abs_error": 0.002435460418092783,
+  "example_fidelities_ours": [
+    0.161042,
+    0.250614,
+    0.077381,
+    0.096295,
+    0.064075
+  ],
+  "example_fidelities_qiskit_aer": [
+    0.161042,
+    0.250614,
+    0.077381,
+    0.096295,
+    0.064075
+  ],
+  "n4_reps3_gates": {
+    "RY": 20,
+    "CX": 18,
+    "trainable_params": 16,
+    "depth": 18
+  },
+  "noiseless_n6_reps2_max_abs_diff": 2.7755575615628914e-17,
+  "fastpath_n6_reps2_max_abs_diff": 4.163336342344337e-17,
+  "noiseless_n8_reps2_max_abs_diff": 3.469446951953614e-17,
+  "fastpath_n8_reps2_max_abs_diff": 5.551115123125783e-17
+}

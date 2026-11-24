@@ -1,0 +1,9 @@
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+matplotlib>=3.8
+torch>=2.2
+qiskit>=1.2
+qiskit-aer>=0.15
+pylatexenc>=2.10
+qiskit-ibm-runtime>=0.40   # only for src/run_on_ibm_hardware.py (tested with 0.52.1)
