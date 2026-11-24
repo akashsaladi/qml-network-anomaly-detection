@@ -5,8 +5,10 @@ paper/
 report/
 # earlier status report
 status_report/
-# local copy of all final PDFs, including the paper
-deliverables/
+# research paper PDF stays local (the other deliverables are uploaded)
+deliverables/2_IEEE_Access_Paper.pdf
+# personal README template (kept local)
+templates/
 
 # ---- Dataset: download it instead (see README) ----
 data/*.txt
