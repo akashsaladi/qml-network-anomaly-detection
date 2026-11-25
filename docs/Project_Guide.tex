@@ -155,6 +155,25 @@ For every model: take its scores on normal validation traffic and set the thresh
 \subsection{Why we wrote our own fast simulator (and why it is still ``Qiskit'')}
 Qiskit's built-in training tools were far too slow for thousands of samples (one small test batch ran for over 5 minutes). So we build the circuit in Qiskit, and a small PyTorch program reads Qiskit's gate list and does the same matrix maths on many samples at once. File \texttt{src/verify\_qiskit.py} proves it gives identical answers to Qiskit's own simulators (difference about $10^{-15}$, i.e.\ rounding error), with and without noise.
 
+\subsection{Where exactly is Qiskit used?}
+Qiskit (IBM's open-source quantum computing library) is used in three files, each for a different job:
+
+\begin{sloppypar}
+\begin{enumerate}
+\item \texttt{src/qsim.py}: \textbf{builds the quantum circuit.}\\
+\texttt{build\_qae\_circuit()} creates the 8-qubit circuit with Qiskit's \texttt{QuantumCircuit} and \texttt{ParameterVector}: the $R_Y$ gates that load the data, the 32 trainable $R_Y$ gates and the 84 CNOT gates. This is the one and only definition of the circuit used everywhere.
+\item \texttt{src/verify\_qiskit.py}: \textbf{checks our results against Qiskit's official simulators.}\\
+It runs the same circuit through Qiskit's \texttt{Statevector} (exact, no noise) and Qiskit Aer's \texttt{AerSimulator} with a depolarizing \texttt{NoiseModel}. Both match our simulator to about $10^{-15}$. It also draws the circuit picture used in the report and slides.
+\item \texttt{src/run\_on\_ibm\_hardware.py}: \textbf{runs the trained circuit on IBM hardware.}\\
+It uses \texttt{generate\_\allowbreak preset\_\allowbreak pass\_\allowbreak manager} to translate the circuit for IBM's 127-qubit chip, \texttt{FakeBrisbane} for the offline device-model test, and \texttt{QiskitRuntimeService} with \texttt{SamplerV2} for real IBM Quantum hardware.
+\end{enumerate}
+\end{sloppypar}
+
+\begin{qa}
+\textbf{If the guide asks: ``Is the training done in Qiskit?''}\\
+Not the training loop itself. Qiskit's built-in training tool took more than 5 minutes for a single small test batch on our laptop, far too slow for thousands of records. Training therefore uses a fast PyTorch program that reads the gate list straight from the Qiskit circuit and does exactly the same maths. \texttt{verify\_qiskit.py} proves the answers are identical to Qiskit's, with and without noise. \emph{The circuit is pure Qiskit; only the number-crunching during training is done in PyTorch for speed.}
+\end{qa}
+
 \section{Metrics: what the numbers mean}
 \begin{description}
 \item[Accuracy] fraction of all connections classified correctly.
