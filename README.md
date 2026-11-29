@@ -266,17 +266,15 @@ qml-network-anomaly-detection/
 | [`deliverables/3_Presentation_Deck.pdf`](deliverables/3_Presentation_Deck.pdf) | Final presentation, 17 slides (redesigned deck with SRM AP branding) |
 | [`deliverables/3_Presentation_Deck.pptx`](deliverables/3_Presentation_Deck.pptx) | Same deck as PowerPoint, for offline presenting |
 | [`deliverables/3_Presentation_Deck.html`](deliverables/3_Presentation_Deck.html) | Same deck as a web page (download and open in a browser) |
-| [`deliverables/3_Presentation_Slides.pdf`](deliverables/3_Presentation_Slides.pdf) | Earlier LaTeX/Beamer version of the slides (built from `docs/Slides.tex`) |
 | [`deliverables/4_Presentation_Script.pdf`](deliverables/4_Presentation_Script.pdf) | Who says what on each slide |
 | [`deliverables/5_Project_Guide.pdf`](deliverables/5_Project_Guide.pdf) | Short guide: key ideas, results and likely questions with answers |
 | [`deliverables/6_Complete_Handbook.pdf`](deliverables/6_Complete_Handbook.pdf) | 76-page handbook: networking → ML → quantum computing → our code. **Start here if you are new.** |
 | [`deliverables/7_IBM_Hardware_Guide.md`](deliverables/7_IBM_Hardware_Guide.md) | Running on real IBM quantum hardware |
 
-The LaTeX sources of the slides, script and guides are in `docs/`. To rebuild them (needs MiKTeX or TeX Live):
+The LaTeX sources of the presentation script and guides are in `docs/`. To rebuild them (needs MiKTeX or TeX Live):
 
 ```bash
 cd docs
-latexmk -pdf Slides.tex
 latexmk -pdf Presentation_Script.tex
 latexmk -pdf Project_Guide.tex
 ```
