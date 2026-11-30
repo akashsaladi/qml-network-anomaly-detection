@@ -270,6 +270,7 @@ qml-network-anomaly-detection/
 | [`deliverables/5_Project_Guide.pdf`](deliverables/5_Project_Guide.pdf) | Short guide: key ideas, results and likely questions with answers |
 | [`deliverables/6_Complete_Handbook.pdf`](deliverables/6_Complete_Handbook.pdf) | 76-page handbook: networking → ML → quantum computing → our code. **Start here if you are new.** |
 | [`deliverables/7_IBM_Hardware_Guide.md`](deliverables/7_IBM_Hardware_Guide.md) | Running on real IBM quantum hardware |
+| [`deliverables/8_Fast_Track_Guide.pdf`](deliverables/8_Fast_Track_Guide.pdf) | 7-page fast-track summary: dataset, method, results, how to run, and Q&A practice |
 
 The LaTeX sources of the presentation script and guides are in `docs/`. To rebuild them (needs MiKTeX or TeX Live):
 
@@ -277,6 +278,7 @@ The LaTeX sources of the presentation script and guides are in `docs/`. To rebui
 cd docs
 latexmk -pdf Presentation_Script.tex
 latexmk -pdf Project_Guide.tex
+latexmk -pdf Fast_Track_Guide.tex
 ```
 
 ---

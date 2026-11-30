@@ -1,0 +1,276 @@
+% Fast-track guide for the UROP presentation.  Build: latexmk -pdf Fast_Track_Guide.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{lmodern,xcolor,enumitem,booktabs,array,amssymb,graphicx}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../results/figures/}{../results/}}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt}
+
+\definecolor{olive}{HTML}{4A4423}
+\definecolor{amber}{HTML}{B8671F}
+\definecolor{paper}{HTML}{F5F1E8}
+
+\newtcolorbox{key}[1]{enhanced,colback=paper,colframe=olive,boxrule=0.6pt,arc=2pt,fonttitle=\bfseries,title={#1}}
+\newtcolorbox{qa}[1]{enhanced,breakable,colback=white,colframe=olive!45,boxrule=0.5pt,arc=2pt,
+  fonttitle=\bfseries\small,coltitle=olive,colbacktitle=paper,title={#1}}
+\newcommand{\say}[1]{\par\textit{\textcolor{amber}{Say:}} ``#1''}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Fast-Track Guide}\\[3pt]
+{\large Quantum Machine Learning-Based Anomaly Detection for Network Security}\\[3pt]
+\small UROP\_2023\_24187\_4 \;\textperiodcentered\; Harsha Siva Akash Saladi, Devi Sree Honne, Tanishka Korupalli \;\textperiodcentered\; Guide: Dr.\ Mohammad Abdussami
+\end{center}
+
+\textbf{How to use this in 2 hours:} read Sections 1--5 (40 min), Section 6--7 (20 min), then practise Section 9 aloud in pairs (45 min). Keep 15 min for the timed run of the slides.
+
+% =====================================================================
+\section{The project in one minute}
+\begin{key}{Remember this paragraph}
+We built a system that watches network traffic and raises an alarm when a connection looks like an attack. It learns only from \textbf{normal} traffic, so it can catch attacks it has never seen. The detector is a small \textbf{quantum circuit} (8 qubits, only 32 trainable numbers) built in IBM's Qiskit. We also propose \textbf{QCF}, a simple way to combine the quantum score with a classical model's score without using any attack labels. We compared everything fairly and tested it under simulated quantum hardware noise.
+\end{key}
+
+\textbf{The three results to say every time:}
+\begin{enumerate}
+\item Quantum model alone: \textbf{AUC 0.896} with 32 parameters, false alarms only \textbf{1.3\%}.
+\item With our fusion (QCF): \textbf{0.948}. A classical autoencoder alone is still best (\textbf{0.961}), so we make \textbf{no quantum-advantage claim}.
+\item \textbf{Key finding:} under hardware noise the quantum model alone drops \textbf{0.906 $\to$ 0.791}, but QCF stays \textbf{0.962 $\to$ 0.938}. Fusion makes quantum detection reliable on noisy hardware.
+\end{enumerate}
+
+% =====================================================================
+\section{Words you must know}
+\begin{tabular}{@{}p{3.6cm}p{13.4cm}@{}}
+\toprule
+\textbf{Intrusion detection} & Spotting attacks on a computer network, like a burglar alarm. \\
+\textbf{Anomaly detection} & Learn what normal looks like; flag anything unusual. Needs no attack labels. \\
+\textbf{Autoencoder (AE)} & Hourglass neural network: compress the input, rebuild it. Bad rebuild = suspicious. \\
+\textbf{Qubit} & Quantum bit: a mix of 0 and 1; measuring gives 0 or 1 with some probability. \\
+\textbf{RY gate / CNOT} & RY rotates one qubit (we load data as angles). CNOT links two qubits (entanglement). \\
+\textbf{Quantum autoencoder (QAE)} & Circuit that squeezes information into 4 ``latent'' qubits so 4 ``trash'' qubits stay at 0 for normal traffic. \\
+\textbf{Fidelity / score} & Probability the trash qubits read 0000. Anomaly score = 1 $-$ fidelity. \\
+\textbf{QCF} & Quantum--Classical score Fusion (ours): turn both scores into z-scores, then average. \\
+\textbf{z-score} & (score $-$ average on normal traffic) / spread. ``How many spreads above normal.'' \\
+\textbf{PCA} & Compresses many columns into a few; we go from 76 features to 8 (one per qubit). \\
+\textbf{NISQ} & Today's quantum computers: few qubits, noisy gates. \\
+\textbf{ROC-AUC} & Main score: 1.0 perfect, 0.5 random guessing; does not depend on the threshold. \\
+\textbf{Precision / Recall / F1} & Of alarms, how many real / of attacks, how many caught / balance of both. \\
+\textbf{Seed} & Fixed random start; we repeat everything with 5 seeds to show results are stable. \\
+\bottomrule
+\end{tabular}
+
+% =====================================================================
+\section{Dataset: NSL-KDD}
+\textbf{Full form:} KDD = \textbf{Knowledge Discovery and Data Mining} (from the KDD Cup 1999 competition). NSL is commonly expanded as the \textbf{Network Security Laboratory} at the University of New Brunswick, which released this refined version in 2009 (Tavallaee \emph{et al.}). It removes the duplicate records of KDD Cup 99 that biased results.
+
+\textbf{Each row} = one network connection with \textbf{41 features} (duration, protocol, service, bytes, failed logins, connection counts, error rates) + a label (normal or attack type) + a difficulty score.
+
+\begin{center}
+\small\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+File & Records & Normal & DoS & Probe & R2L & U2R & Size \\
+\midrule
+KDDTrain+ (training) & 125,973 & 67,343 & 45,927 & 11,656 & 995 & 52 & 18.2 MB \\
+KDDTest+ (main test) & 22,544 & 9,711 & 7,460 & 2,421 & 2,752 & 200 & 3.3 MB \\
+KDDTest-21 (hard test) & 11,850 & 2,152 & 4,344 & 2,402 & 2,752 & 200 & 1.7 MB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Classes:} \textbf{Normal} + 4 attack families: \textbf{DoS} (flooding a server, e.g.\ neptune, smurf), \textbf{Probe} (scanning for weak spots, e.g.\ portsweep, nmap), \textbf{R2L} (outsider breaking in, e.g.\ password guessing), \textbf{U2R} (user becoming admin, e.g.\ buffer overflow). Training has 22 attack types; the test set has 37, of which \textbf{17 are never seen in training}. We treat it as \textbf{normal vs attack} and train only on the 67,343 normal records.
+
+\textbf{Preparation:} drop one constant column $\to$ one-hot encode text fields (protocol, service, flag) $\to$ \textbf{76 features} $\to$ $\log(1+x)$ and standardise $\to$ \textbf{PCA to 8} $\to$ map each to an angle in $[0,\pi]$ for the qubits. Everything is fitted on normal training data only.
+
+% =====================================================================
+\section{How the system works}
+\begin{center}
+\includegraphics[width=\textwidth]{fig_pipeline.pdf}
+\end{center}
+\begin{enumerate}
+\item \textbf{Encode:} 8 numbers become rotation angles on 8 qubits.
+\item \textbf{Quantum circuit:} 3 layers of trainable RY rotations and CNOTs (32 parameters, 84 CNOTs) push information about normal traffic into 4 latent qubits.
+\item \textbf{Quantum score:} 1 $-$ probability that the 4 trash qubits read 0000. Normal $\approx$ 0, attacks higher.
+\item \textbf{Classical score:} a classical autoencoder's rebuild error on the same 8 numbers.
+\item \textbf{QCF:} convert both to z-scores using normal validation data, average them.
+\item \textbf{Alarm:} if the score is above the 95th percentile of normal scores. Same rule for every model.
+\end{enumerate}
+\textbf{Training:} Adam optimiser, 12 epochs, 3 random restarts (keep the best), only normal data. \textbf{Qiskit} builds the circuit and verifies results; training maths runs in PyTorch for speed and matches Qiskit to $10^{-15}$.
+
+% =====================================================================
+\section{Results}
+\begin{center}
+\begin{tabular}{@{}lrccc@{}}
+\toprule
+Detector (same 8 features, 5 seeds) & Params & AUC Test+ & AUC Test-21 & F1 Test+ \\
+\midrule
+Quantum autoencoder (ours) & 32 & 0.896 & 0.721 & 0.450 \\
+\textbf{QCF fusion (ours)} & 1,804 & \textbf{0.948} & \textbf{0.809} & \textbf{0.725} \\
+QCF-Lite (ours) & 108 & 0.915 & 0.753 & 0.457 \\
+Classical autoencoder & 1,772 & 0.961 & 0.837 & 0.860 \\
+Tiny autoencoder & 76 & 0.932 & 0.809 & 0.550 \\
+One-Class SVM & -- & 0.846 & 0.749 & 0.845 \\
+Isolation Forest & -- & 0.943 & 0.776 & 0.561 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Noise:} at 2\% error per CNOT, QAE 0.906 $\to$ 0.791, QCF 0.962 $\to$ 0.938. \textbf{50 shots} per record are enough.
+\item \textbf{Qubits matter more than depth:} 4 / 6 / 8 qubits $\to$ AUC 0.823 / 0.899 / 0.907.
+\item \textbf{IBM 127-qubit Brisbane model:} 84 CNOTs become 243 two-qubit gates; AUC 0.820 ideal vs 0.821 noisy (60-record test).
+\item \textbf{Hardest attacks:} R2L (they look like normal logins). DoS/Probe: classical AE catches over 90\%.
+\end{itemize}
+
+% =====================================================================
+\section{Why our work stands out (vs base papers)}
+\begin{center}
+\small\begin{tabular}{@{}p{3.0cm}p{4.0cm}p{4.0cm}p{4.6cm}@{}}
+\toprule
+ & \textbf{Hdaib et al.\ 2024} & \textbf{Bhosale et al.\ 2025} & \textbf{Our work} \\
+\midrule
+Data & KDD99, IoT-23, CIC IoT 23 & HAI industrial control & NSL-KDD + hard KDDTest-21 \\
+Quantum role & QAE, then a separate quantum classifier & Quantum circuit inside one classical VAE & QAE is the detector; score fused with classical \\
+Combining quantum + classical & No & Inside one model & \textbf{Label-free score fusion (QCF)} \\
+Repeated runs & Single runs & Single run & \textbf{5 seeds, mean $\pm$ std} \\
+Hardware noise & Not studied & Not studied & \textbf{Gate noise, shots, IBM device model} \\
+Claim & Beats classical & Beats compared models & \textbf{Honest: no advantage; fusion = noise-robust} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{In one line:} earlier papers claim quantum wins under unfair comparisons; we give a fair test, a new reusable fusion method, and a practical rule for noisy hardware: \emph{anchor the quantum score with a classical one}.
+
+\textbf{If asked ``what is the use if classical is better?''}
+\say{Our goal was to answer fairly whether a small quantum model helps today. It does not beat classical on clean data, and saying so honestly is a result. But we found that fusion keeps it stable under hardware noise, 0.938 versus 0.791, and it gets 0.896 with only 32 parameters. More qubits clearly help, so as hardware grows the gap may close.}
+
+% =====================================================================
+\section{Improvements and future work}
+\begin{enumerate}
+\item \textbf{Real hardware:} run on IBM Quantum with error mitigation (script ready).
+\item \textbf{Modern data:} UNSW-NB15, CIC-IDS2017 (newer traffic, more attack types).
+\item \textbf{Richer encodings:} data re-uploading or amplitude encoding to feed more than 8 features.
+\item \textbf{Hardware-native circuits:} linear entanglement to avoid the 84 $\to$ 243 routing overhead.
+\item \textbf{Learned fusion:} tune the quantum/classical weight with a few labelled attacks (semi-supervised).
+\item \textbf{Stronger classical partners:} variational autoencoders, LSTM/temporal models for traffic sequences.
+\item \textbf{Other domains:} the same ``learn normal, flag unusual'' pipeline applies to image and remote-sensing anomaly detection (Section 9).
+\end{enumerate}
+
+% =====================================================================
+\section{How to run the project (step by step)}
+\textbf{Needs:} Windows/macOS/Linux laptop, Python 3.10+, internet once. No GPU, no quantum computer. Open \textbf{PowerShell} in the project folder.
+\begin{enumerate}
+\item \textbf{Get the code:} \texttt{git clone https://github.com/akashsaladi/qml-network-anomaly-detection.git} then \texttt{cd qml-network-anomaly-detection}
+\item \textbf{Install libraries:} \texttt{pip install -r requirements.txt} (Qiskit, PyTorch, scikit-learn, pandas, matplotlib).
+\item \textbf{Download data} into \texttt{data/} (command in \texttt{data/README.md}): KDDTrain+.txt, KDDTest+.txt, KDDTest-21.txt.
+\item \textbf{Quick demo (few minutes):} \texttt{python src/run\_all.py --quick} \;--\; checks the simulator against Qiskit and redraws all figures from saved results.
+\item \textbf{Full run (30--45 min):} \texttt{python src/run\_all.py} \;--\; verify, all experiments (5 seeds, ablation, noise, fusion), all figures and tables.
+\item \textbf{IBM device test (offline):} \texttt{python src/run\_on\_ibm\_hardware.py --dry-run}
+\end{enumerate}
+\textbf{Where to look:} results in \texttt{results/} (\texttt{e1\_main\_summary.csv} = main table, \texttt{e3\_noise.csv} = noise study), charts in \texttt{results/figures/}.
+
+\textbf{Code map:} \texttt{data.py} (load + clean + PCA) \;$\cdot$\; \texttt{qsim.py} (Qiskit circuit + simulator) \;$\cdot$\; \texttt{models.py} (QAE, baselines, QCF) \;$\cdot$\; \texttt{experiments.py} (all experiments) \;$\cdot$\; \texttt{figures.py} (charts) \;$\cdot$\; \texttt{verify\_qiskit.py} (Qiskit check).
+
+% =====================================================================
+\newpage
+\section{Q\&A practice: from an AI / CV / DL / ML / Geoinformatics panel}
+\textbf{Rules:} answer in one direct sentence first, then one number or reason. Under 40 seconds. If unsure: \textit{``Good point; we have not tested that yet, it is part of our future work.''} Never guess numbers.
+
+\subsection*{Machine learning and deep learning}
+
+\begin{qa}{Q1. Why not a deep model like an LSTM, CNN or transformer?}
+Our goal was a fair quantum vs classical comparison at the same input size, so we used autoencoders, the standard unsupervised baseline. Deep sequence models need labelled or ordered traffic and far more parameters; they are a good future baseline. Note that even our 1,772-parameter autoencoder beats the quantum model, so a bigger network would not change the conclusion.
+\end{qa}
+
+\begin{qa}{Q2. Why unsupervised instead of a supervised classifier?}
+Supervised models need labelled attacks and only recognise attacks they were trained on. Our test set has 17 unseen attack types. Learning only normal traffic is how real systems catch zero-day attacks.
+\end{qa}
+
+\begin{qa}{Q3. Why PCA and not an autoencoder bottleneck or t-SNE/UMAP for dimension reduction?}
+PCA is linear, fast, deterministic and fitted only on normal training data, so it adds no learned bias and no leakage. t-SNE/UMAP are for visualisation and cannot transform new test points reliably. The check: an autoencoder on all 76 features scored 0.968 vs 0.961 on 8 PCA features, so little is lost.
+\end{qa}
+
+\begin{qa}{Q4. How did you avoid data leakage and overfitting?}
+Scaling, PCA and thresholds use only normal training/validation data; test data is touched only for final scoring. We use 5 seeds, two test sets, and the quantum model has just 32 parameters, which limits overfitting.
+\end{qa}
+
+\begin{qa}{Q5. The classes are imbalanced (U2R has 52 training records). How did you handle it?}
+We do not train on attacks at all, so imbalance does not affect training. It affects evaluation, which is why we report ROC-AUC, PR-AUC and per-family detection rates, not only accuracy.
+\end{qa}
+
+\begin{qa}{Q6. Why ROC-AUC as the main metric and not accuracy?}
+Accuracy depends on the threshold and on class balance. ROC-AUC measures ranking quality over all thresholds, so it compares detectors fairly. We still report precision, recall and F1 at a fixed threshold.
+\end{qa}
+
+\begin{qa}{Q7. How were hyperparameters chosen? Did you tune on the test set?}
+No tuning on test data. We used standard settings (Adam, fixed epochs, 95th-percentile threshold) chosen in advance, and the fusion weight was fixed at 0.5 before seeing results.
+\end{qa}
+
+\begin{qa}{Q8. Is the quantum model explainable?}
+Partly. Each qubit holds one PCA component, so we can see which components push records into the trash qubits. Full explainability, as with SHAP for classical models, is future work.
+\end{qa}
+
+\subsection*{Computer vision, image processing and geoinformatics}
+
+\begin{qa}{Q9. Can this approach work on images?}
+Yes, the idea transfers: learn normal images, flag unusual ones (e.g.\ defect detection; MVTec AD is a common benchmark). The bottleneck is input size: an image has thousands of pixels but we have 8 qubits. Options are PCA or a CNN feature extractor first, then the quantum autoencoder on the compressed features, which is exactly the hybrid pattern we used.
+\end{qa}
+
+\begin{qa}{Q10. What about amplitude encoding? 8 qubits can hold 256 values.}
+True: amplitude encoding packs $2^n$ values into $n$ qubits, so a $16\times16$ image fits in 8 qubits. But preparing that state needs many gates, which is costly and noisy on today's hardware. We chose angle encoding because it is shallow and hardware-friendly. Amplitude encoding is listed as future work.
+\end{qa}
+
+\begin{qa}{Q11. How could this help in geoinformatics / remote sensing?}
+Anomaly detection is common there: unusual land-cover change, hyperspectral anomaly targets, sensor faults. Hyperspectral images have hundreds of bands, and PCA is already a standard first step, the same as our 76 $\to$ 8 reduction. Our pipeline (PCA, quantum autoencoder, fusion with a classical detector) could be tested on per-pixel spectra as future work.
+\end{qa}
+
+\begin{qa}{Q12. Is there a quantum version of a CNN?}
+Yes, quantum convolutional neural networks (QCNNs) exist in the research literature; they use small repeated circuits and pooling by measuring qubits, similar in spirit to CNNs. They are still tested mainly on small, simulated data. Our circuit is a simpler hardware-efficient design.
+\end{qa}
+
+\begin{qa}{Q13. How is your fusion different from ensemble learning?}
+It is a simple, label-free score-level ensemble. The new part is fusing a quantum fidelity score with a classical reconstruction error by standardising both on normal data only, and showing that this makes the quantum part robust to hardware noise.
+\end{qa}
+
+\subsection*{Project and quantum questions}
+
+\begin{qa}{Q14. Did you run on a real quantum computer?}
+Not yet. We used Qiskit simulators with realistic noise and IBM's calibrated model of its 127-qubit Brisbane chip (AUC 0.820 ideal vs 0.821 noisy). The script for real hardware is ready.
+\end{qa}
+
+\begin{qa}{Q15. Why does fusion stay stable under noise?}
+Quantum noise affects only the quantum score. The classical score is unaffected and anchors the fused score, while the quantum score still adds its view.
+\end{qa}
+
+\begin{qa}{Q16. Why does the quantum model have low F1 (0.45) but good AUC (0.896)?}
+At our threshold it is cautious: precision 0.968 and false alarms 1.3\%, but it misses attacks, so recall is low. AUC uses all thresholds; F1 uses one. Fusion raises F1 to 0.725.
+\end{qa}
+
+\begin{qa}{Q17. Why do more qubits help but more layers do not?}
+More qubits encode more PCA features, so the circuit sees more information. More layers add parameters but no new information and are harder to train and noisier.
+\end{qa}
+
+\begin{qa}{Q18. Where is Qiskit used?}
+To build the circuit, verify our simulator against Qiskit's own simulators (difference $\approx 10^{-15}$), and prepare the circuit for IBM hardware. Training maths runs in PyTorch for speed.
+\end{qa}
+
+\begin{qa}{Q19. What is the main novelty in one sentence?}
+A label-free quantum--classical score fusion that keeps a 32-parameter quantum intrusion detector reliable under hardware noise, tested under a fair, multi-seed comparison.
+\end{qa}
+
+\begin{qa}{Q20. Is it reproducible?}
+Yes. Code, results and documentation are on GitHub; one command, \texttt{python src/run\_all.py}, reruns everything with fixed seeds.
+\end{qa}
+
+\subsection*{Numbers to memorise}
+\begin{tabular}{@{}p{5cm}p{12cm}@{}}
+\toprule
+Model & 8 qubits (4 latent + 4 trash), 3 layers, 32 parameters, 84 CNOTs \\
+AUC (KDDTest+) & QAE 0.896 \;\textperiodcentered\; QCF 0.948 \;\textperiodcentered\; classical AE 0.961 \\
+False alarms (QAE) & 1.3\% \\
+Noise (2\% per CNOT) & QAE 0.906 $\to$ 0.791 \;\textperiodcentered\; QCF 0.962 $\to$ 0.938 \\
+Qubits 4 / 6 / 8 & 0.823 / 0.899 / 0.907 \\
+Data & 125,973 train (67,343 normal) \;\textperiodcentered\; 22,544 + 11,850 test \;\textperiodcentered\; 41 $\to$ 76 $\to$ 8 features \\
+\bottomrule
+\end{tabular}
+
+\end{document}
